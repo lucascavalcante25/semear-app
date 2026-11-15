@@ -42,7 +42,7 @@ export function CifraEstiloCifraClub({ linhas, tamanhoFonte, duasColunas }: Prop
       style={{ fontSize: `${tamanhoFonte}px`, tabSize: 4, lineHeight: 1.65 }}
     >
       {estrofes.map((estrofe, ei) => (
-        <div key={ei} className="mb-5 break-inside-avoid md:mb-6">
+        <div key={ei} className="mb-[1.4em] break-inside-avoid">
           <pre className="m-0 overflow-visible whitespace-pre font-mono leading-[inherit]">
             {estrofe.map((linha, li) => (
               <span key={li}>

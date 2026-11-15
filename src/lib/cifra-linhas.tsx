@@ -50,6 +50,36 @@ export function agruparEstrofes(linhas: string[]): string[][] {
   return estrofes;
 }
 
+/**
+ * Estrofes da letra. Se a letra tem linha em branco depois de quase todo verso
+ * (cola de alguns sites) e brancos duplos em alguns pontos, os brancos duplos é
+ * que separam as estrofes; os simples são só espaçamento entre versos.
+ */
+export function agruparEstrofesLetra(linhas: string[]): string[][] {
+  const blocos = agruparEstrofes(linhas);
+  const temBrancoDuplo = linhas.some((l, i) => l.trim() === "" && linhas[i + 1]?.trim() === "");
+  const blocosDeUmVerso = blocos.filter((b) => b.length === 1).length;
+  if (!temBrancoDuplo || blocosDeUmVerso * 2 < blocos.length) return blocos;
+
+  const estrofes: string[][] = [];
+  let atual: string[] = [];
+  let brancos = 0;
+  for (const linha of linhas) {
+    if (linha.trim() === "") {
+      brancos += 1;
+      continue;
+    }
+    if (brancos >= 2 && atual.length > 0) {
+      estrofes.push(atual);
+      atual = [];
+    }
+    brancos = 0;
+    atual.push(linha);
+  }
+  if (atual.length > 0) estrofes.push(atual);
+  return estrofes;
+}
+
 /** Linhas típicas de tablatura (E|, B|, etc.) ou marcadores "Parte N de M". */
 export function ehLinhaTablatura(linha: string): boolean {
   const texto = linha.trim();
@@ -220,11 +250,14 @@ export function cifraAPartirDeHtml(html: string): string {
   s = s.replace(/<script[\s\S]*?<\/script>/gi, "");
   s = s.replace(/<style[\s\S]*?<\/style>/gi, "");
   s = s.replace(/<br\s*\/?>/gi, "\n");
-  s = s.replace(/<\/(p|div|tr|li|h[1-6]|pre)>/gi, "\n");
+  // Sites de letra (letras.mus.br etc.) usam um <p> por estrofe: fim de parágrafo = linha em branco.
+  s = s.replace(/<\/p>/gi, "\n\n");
+  s = s.replace(/<\/(div|tr|li|h[1-6]|pre)>/gi, "\n");
   s = s.replace(/<\/b>\s*<b>/gi, " ");
   s = s.replace(/<\/strong>\s*<strong>/gi, " ");
   s = s.replace(/<[^>]+>/g, "");
-  return decodificarEntidadesHtml(s);
+  // Quebras de formatação do HTML não viram várias linhas em branco.
+  return decodificarEntidadesHtml(s).replace(/\n[ \t]*(?:\n[ \t]*){2,}/g, "\n\n");
 }
 
 /** Prefere text/html do Cifra Club; senão usa texto simples. */
@@ -298,6 +331,11 @@ export function deduplicarLinhasCifra(linhas: string[]): string[] {
     const depois = linhas[i + 2];
     const quarta = linhas[i + 3];
 
+    // Linhas em branco são escolha de quem digitou (separação de estrofes): não deduplicar.
+    if (atual.trim() === "") {
+      out.push(atual);
+      continue;
+    }
     if (proxima != null && linhasIguais(atual, proxima)) {
       continue;
     }

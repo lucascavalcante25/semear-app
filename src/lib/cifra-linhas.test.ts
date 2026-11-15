@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   agruparEstrofes,
+  agruparEstrofesLetra,
   colorirAcordesNaLinha,
   ehLinhaDeAcordes,
   ehTokenAcorde,
@@ -9,6 +10,7 @@ import {
   quebrarParAcordeLetra,
   sanitizarTextoCifraColado,
   segmentarLinhaCifra,
+  textoCifraDoClipboard,
 } from "@/lib/cifra-linhas";
 
 describe("cifra-linhas — quebra inteligente", () => {
@@ -122,6 +124,59 @@ describe("cifra-linhas — sanitizar cola", () => {
     expect(limpo).toContain("B4");
     expect(limpo).toContain("Em7");
     expect(limpo).toContain("Ouve-se o júbilo");
+  });
+
+  it("mantém a linha em branco entre estrofes ao colar HTML de site de letras (<p> por estrofe)", () => {
+    const html =
+      '<div class="lyric-original"><p>Homem de guerra é Jeová<br>Seu nome é temido na terra</p>' +
+      "<p>Quem é como o Senhor<br>Entre os deuses sobre a terra</p>" +
+      "<p>Pelo Senhor marchamos sim</p></div>";
+    const clipboard = {
+      getData: (tipo: string) => (tipo === "text/html" ? html : ""),
+    } as unknown as DataTransfer;
+
+    const limpo = sanitizarTextoCifraColado(textoCifraDoClipboard(clipboard));
+
+    expect(limpo).toBe(
+      [
+        "Homem de guerra é Jeová",
+        "Seu nome é temido na terra",
+        "",
+        "Quem é como o Senhor",
+        "Entre os deuses sobre a terra",
+        "",
+        "Pelo Senhor marchamos sim",
+      ].join("\n"),
+    );
+  });
+
+  it("não acumula várias linhas em branco entre estrofes", () => {
+    const html = "<p>Primeira</p>\n\n<p>Segunda</p>";
+    expect(sanitizarTextoCifraColado(html)).toBe("Primeira\n\nSegunda");
+  });
+
+  it("mantém as linhas em branco que a pessoa digitou para separar estrofes", () => {
+    const texto = "Verso 1\n\nVerso 2\n\n\n\nVerso 3\n\nVerso 4";
+    expect(sanitizarTextoCifraColado(texto)).toBe(texto);
+  });
+});
+
+describe("cifra-linhas — estrofes da letra", () => {
+  it("usa linha em branco simples como separação quando não há espaçamento verso a verso", () => {
+    expect(agruparEstrofesLetra(["a", "b", "", "c", "d"])).toEqual([["a", "b"], ["c", "d"]]);
+  });
+
+  it("letra com branco após cada verso: só brancos duplos separam estrofes", () => {
+    const linhas = "Nossas forças\n\nSe esperarmos\n\n\nOh, Deus\n\nQue traz\n\nPois só Tu".split("\n");
+    expect(agruparEstrofesLetra(linhas)).toEqual([
+      ["Nossas forças", "Se esperarmos"],
+      ["Oh, Deus", "Que traz", "Pois só Tu"],
+    ]);
+  });
+
+  it("brancos duplos ocasionais não juntam estrofes normais", () => {
+    const linhas = "a\nb\n\nc\nd\n\n\ne\nf".split("\n");
+    expect(agruparEstrofesLetra(linhas)).toEqual([["a", "b"], ["c", "d"], ["e", "f"]]);
   });
 
   it("remove duplicidade de frases da música", () => {

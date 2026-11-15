@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { obterLetraLouvor, salvarLetraManualLouvor, type LouvorApp } from "@/modules/louvores/api";
 import { sanitizarTextoCifraColado, textoCifraDoClipboard } from "@/lib/cifra-linhas";
+import { LetraEstrofes } from "@/components/louvores/LetraEstrofes";
 import { toast } from "sonner";
 
 const ESCALA_MIN = 0.9;
@@ -170,7 +171,6 @@ export function VisualizadorLetraLouvor({
   if (!aberto || !louvor) return null;
 
   const tamanhoFonte = Math.round(17 * escala);
-  const linhas = texto.split("\n");
   const rotuloFonte =
     fonte === "manual"
       ? "Manual"
@@ -330,16 +330,7 @@ export function VisualizadorLetraLouvor({
 
         {!modoEdicao && !carregando && !erro && texto && (
           <article className="mx-auto max-w-xl rounded-lg bg-[#121212] px-5 py-6 text-[#f3f3f3] sm:px-10 sm:py-10">
-            <div
-              className="whitespace-pre-wrap leading-[1.75] tracking-wide text-[#f3f3f3]"
-              style={{ fontSize: `${tamanhoFonte}px` }}
-            >
-              {linhas.map((linha, idx) => (
-                <p key={idx} className={linha.trim() === "" ? "h-[0.6em]" : "mb-1"}>
-                  {linha || "\u00A0"}
-                </p>
-              ))}
-            </div>
+            <LetraEstrofes texto={texto} tamanhoFonte={tamanhoFonte} />
             {rotuloFonte && (
               <p className="mt-8 text-center text-xs text-zinc-500">Fonte: {rotuloFonte}</p>
             )}
