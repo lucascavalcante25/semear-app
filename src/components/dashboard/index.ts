@@ -13,3 +13,4 @@ export { DestaqueProximoCulto } from "./DestaqueProximoCulto";
 export { DestaqueProximoEvento } from "./DestaqueProximoEvento";
 export { ProgressoEspiritual } from "./SpiritualProgress";
 export { BannerInformativoDashboard } from "./BannerInformativoDashboard";
+export { DestaqueDevocionalHoje } from "./DestaqueDevocionalHoje";

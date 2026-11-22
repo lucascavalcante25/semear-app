@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Devocionais antigos foram gravados com "\n" literal (barra + n) em vez de quebra de linha. -->
+    <changeSet id="20261122000002-1" author="semear" dbms="postgresql">
+        <sql>
+            UPDATE devocional
+               SET conteudo = replace(replace(replace(conteudo, '\r\n', chr(10)), '\n', chr(10)), '\r', chr(10))
+             WHERE conteudo LIKE '%\\n%' OR conteudo LIKE '%\\r%';
+        </sql>
+    </changeSet>
+</databaseChangeLog>

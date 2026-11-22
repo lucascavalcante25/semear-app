@@ -31,7 +31,18 @@ public class DevocionalDTO implements Serializable {
 
     private Instant updatedAt;
 
+    /** IGREJA quando publicado pela igreja; PLATAFORMA quando vem da biblioteca anual. */
+    private String origem;
+
     public DevocionalDTO() {}
+
+    public String getOrigem() {
+        return origem;
+    }
+
+    public void setOrigem(String origem) {
+        this.origem = origem;
+    }
 
     public Long getId() {
         return id;

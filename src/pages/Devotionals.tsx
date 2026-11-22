@@ -31,6 +31,9 @@ import {
   Bookmark,
   CheckCircle2,
   ExternalLink,
+  Clock,
+  Flame,
+  Quote,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { requisicaoApi, URL_BASE_API } from "@/modules/api/client";
@@ -38,6 +41,17 @@ import { usarAutenticacao } from "@/contexts/AuthContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import { buildBibliaUrl } from "@/lib/versiculo-ref";
 import { livrosBiblia, type LivroBiblia } from "@/data/bible-books";
+import {
+  alternar,
+  calcularSequencia,
+  gravarProgresso,
+  lerProgresso,
+  minutosDeLeitura,
+  normalizarTextoDevocional,
+  paragrafosDevocional,
+  ultimosSeteDias,
+  type ProgressoDevocional,
+} from "@/lib/devocional";
 
 const VERSAO_BIBLIA = "blivre";
 
@@ -66,6 +80,7 @@ type DevocionalApi = {
   versiculoBase?: string;
   textoVersiculo?: string;
   dataPublicacao: string;
+  origem?: "IGREJA" | "PLATAFORMA";
 };
 
 interface ConteudoDevocionalProps {
@@ -76,6 +91,8 @@ interface ConteudoDevocionalProps {
   versiculoTexto: string;
   versiculoReferencia: string;
   conteudo: string;
+  dataIso: string;
+  daPlataforma?: boolean;
 }
 
 function ConteudoDevocional({
@@ -86,112 +103,177 @@ function ConteudoDevocional({
   versiculoTexto,
   versiculoReferencia,
   conteudo,
+  dataIso,
+  daPlataforma,
 }: ConteudoDevocionalProps) {
   const navigate = useNavigate();
+  const { user } = usarAutenticacao();
   const { nomeExibicao } = useIgrejaConfiguracao();
-  const [salvo, setSalvo] = useState(false);
-  const [lido, setLido] = useState(false);
-  const [amenCount, setAmenCount] = useState(0);
-  const [amenClicado, setAmenClicado] = useState(false);
+  const [progresso, setProgresso] = useState<ProgressoDevocional>(() => lerProgresso(user?.id));
+  const [copiado, setCopiado] = useState(false);
 
+  useEffect(() => {
+    setProgresso(lerProgresso(user?.id));
+  }, [user?.id]);
+
+  const chave = `${dataIso}:${titulo}`;
+  const lido = progresso.lidos.includes(dataIso);
+  const salvo = progresso.salvos.includes(chave);
+  const amem = progresso.amens.includes(chave);
+  const sequencia = calcularSequencia(progresso.lidos);
+  const semana = ultimosSeteDias(progresso.lidos);
+
+  const textoLimpo = normalizarTextoDevocional(conteudo);
+  const paragrafos = paragrafosDevocional(conteudo);
+  const minutos = minutosDeLeitura(textoLimpo);
   const urlVersiculo = buildBibliaUrl(versiculoReferencia);
 
-  const compartilhar = () => {
-    const text = `📖 ${titulo}\n\n"${versiculoTexto}" — ${versiculoReferencia}\n\n${conteudo}\n\n— Devocional ${nomeExibicao}`;
-    if (navigator.share) {
-      navigator.share({ title: titulo, text });
-    } else {
-      navigator.clipboard.writeText(text);
+  const atualizar = (novo: ProgressoDevocional) => {
+    setProgresso(novo);
+    gravarProgresso(user?.id, novo);
+  };
+
+  const compartilhar = async () => {
+    const text = `📖 ${titulo}\n\n"${versiculoTexto}" — ${versiculoReferencia}\n\n${textoLimpo}\n\n— Devocional ${nomeExibicao}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: titulo, text });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setCopiado(true);
+      window.setTimeout(() => setCopiado(false), 2000);
+    } catch {
+      /* usuário cancelou o compartilhamento */
     }
   };
 
-  const paragrafos = conteudo.split(/\n\n+/).filter(Boolean);
-
   return (
-    <div className="min-h-screen">
-      <div className="fixed inset-0 -z-10 bg-gradient-to-b from-olive/[0.04] via-background to-gold/[0.04]" />
+    <article className="relative max-w-2xl mx-auto pb-12">
+      <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-b from-olive/[0.05] via-background to-gold/[0.05]" />
 
-      <div className="relative max-w-2xl mx-auto space-y-10 pb-12">
-        {/* Cabeçalho */}
-        <header className="text-center py-10">
-          <p className="text-sm font-medium tracking-[0.3em] text-muted-foreground uppercase">
-            {mes}
-          </p>
-          <p className="text-6xl md:text-7xl font-extralight text-foreground mt-1 tracking-tight">
-            {dia}
-          </p>
-          <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground uppercase mt-2">
-            {diaSemana}
-          </p>
-        </header>
+      {/* Capa */}
+      <header className="overflow-hidden rounded-3xl bg-gradient-to-br from-deep-blue via-deep-blue to-olive text-white shadow-lg">
+        <div className="flex items-stretch">
+          <div className="flex w-24 shrink-0 flex-col items-center justify-center bg-white/10 py-6 md:w-28">
+            <span className="text-[11px] font-semibold tracking-[0.25em] text-white/80">{mes.slice(0, 3)}</span>
+            <span className="text-5xl font-extralight leading-none md:text-6xl">{dia}</span>
+            <span className="mt-1 text-[10px] font-medium tracking-[0.2em] text-white/70">{diaSemana.slice(0, 3)}</span>
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 p-5 md:p-7">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium">
+              <Clock className="h-3 w-3" /> {minutos} min de leitura
+            </span>
+            <h2 className="text-xl font-semibold leading-snug md:text-2xl">{titulo}</h2>
+          </div>
+        </div>
+      </header>
 
-        {/* Título */}
-        <h2 className="text-2xl md:text-3xl font-semibold text-foreground leading-tight">
-          {titulo}
-        </h2>
-
-        {/* Versículo (texto do banco) */}
-        <section>
-          <div className="rounded-2xl bg-gradient-to-br from-olive/12 to-gold/8 border border-olive/20 p-6 md:p-8">
-            <p className="text-lg md:text-xl italic text-foreground leading-relaxed">
-              "{versiculoTexto}"
-            </p>
+      {/* Versículo */}
+      {versiculoTexto && (
+        <section className="relative mt-8 rounded-2xl border border-gold/30 bg-gradient-to-br from-gold/10 to-olive/5 p-6 md:p-8">
+          <Quote className="absolute -top-4 left-5 h-8 w-8 rounded-full bg-background p-1.5 text-gold shadow-sm" />
+          <p className="font-serif text-lg italic leading-relaxed text-foreground md:text-xl">{versiculoTexto}</p>
+          {versiculoReferencia && (
             <button
               type="button"
               onClick={() => navigate(urlVersiculo)}
-              className="mt-4 text-sm font-semibold text-olive hover:text-olive-dark hover:underline underline-offset-2 transition-colors flex items-center gap-1"
+              className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-olive underline-offset-2 transition-colors hover:text-olive-dark hover:underline"
             >
-              — {versiculoReferencia}
+              {versiculoReferencia}
               <ExternalLink className="h-3.5 w-3.5" />
             </button>
-          </div>
+          )}
+          {daPlataforma && (
+            <p className="mt-3 text-[11px] text-muted-foreground">Bíblia Livre (BLIVRE), uso livre com atribuição.</p>
+          )}
         </section>
+      )}
 
-        {/* Reflexão (conteúdo do banco) */}
-        <section>
-          <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-4">
-            Reflexão
-          </h3>
-          <div className="space-y-4">
-            {paragrafos.map((p, i) => (
-              <p key={i} className="text-base md:text-lg text-foreground leading-relaxed">
-                {p}
-              </p>
+      {/* Reflexão */}
+      <section className="mt-10">
+        <h3 className="mb-5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="h-px w-6 bg-gold" /> Reflexão
+        </h3>
+        <div className="space-y-5">
+          {paragrafos.map((p, i) => (
+            <p
+              key={i}
+              className={cn(
+                "text-base leading-8 text-foreground/90 md:text-lg",
+                i === 0 && "first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-5xl first-letter:font-semibold first-letter:leading-[0.9] first-letter:text-olive",
+              )}
+            >
+              {p}
+            </p>
+          ))}
+        </div>
+      </section>
+
+      {/* Concluir leitura */}
+      <section className="mt-10 rounded-2xl border bg-card p-5 shadow-sm">
+        <Button
+          size="lg"
+          className={cn("w-full gap-2", lido && "bg-green-600 hover:bg-green-700")}
+          onClick={() => atualizar({ ...progresso, lidos: alternar(progresso.lidos, dataIso) })}
+        >
+          <CheckCircle2 className="h-5 w-5" />
+          {lido ? "Leitura concluída" : "Concluir leitura de hoje"}
+        </Button>
+
+        <div className="mt-5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <Flame className={cn("h-6 w-6", sequencia > 0 ? "text-orange-500" : "text-muted-foreground/40")} />
+            <div className="leading-tight">
+              <p className="text-lg font-bold">{sequencia} {sequencia === 1 ? "dia" : "dias"}</p>
+              <p className="text-xs text-muted-foreground">em sequência</p>
+            </div>
+          </div>
+          <div className="flex gap-1.5" aria-label="Leituras dos últimos 7 dias">
+            {semana.map((d) => (
+              <div key={d.iso} className="flex flex-col items-center gap-1">
+                <span
+                  className={cn(
+                    "h-7 w-7 rounded-full border-2 text-[10px] font-semibold flex items-center justify-center",
+                    d.lido ? "border-olive bg-olive text-white" : "border-muted bg-muted/30 text-muted-foreground",
+                  )}
+                  title={d.iso}
+                >
+                  {d.data.getDate()}
+                </span>
+                <span className="text-[9px] uppercase text-muted-foreground">
+                  {DIAS_SEMANA[d.data.getDay()].charAt(0)}
+                </span>
+              </div>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Ações */}
-        <section className="flex flex-wrap items-center gap-3 pt-6 border-t">
-          <Button variant="outline" size="sm" className="gap-2" onClick={() => setSalvo(!salvo)}>
-            <Bookmark className={cn("h-4 w-4", salvo && "fill-current")} />
-            Salvar
-          </Button>
-          <Button variant="outline" size="sm" className="gap-2" onClick={compartilhar}>
-            <Share2 className="h-4 w-4" />
-            Compartilhar
-          </Button>
-          <Button variant="outline" size="sm" className="gap-2" onClick={() => setLido(!lido)}>
-            <CheckCircle2 className={cn("h-4 w-4", lido && "text-green-600")} />
-            Marcar como lido
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className={cn("gap-2", amenClicado && "border-gold bg-gold/10")}
-            onClick={() => {
-              if (!amenClicado) {
-                setAmenCount((c) => c + 1);
-                setAmenClicado(true);
-              }
-            }}
-          >
-            <Heart className={cn("h-4 w-4", amenClicado && "fill-current text-gold")} />
-            Amém {amenCount > 0 && `(${amenCount})`}
-          </Button>
-        </section>
-      </div>
-    </div>
+      {/* Ações */}
+      <section className="mt-4 grid grid-cols-3 gap-2">
+        <Button
+          variant="outline"
+          className={cn("gap-2", amem && "border-gold bg-gold/10")}
+          onClick={() => atualizar({ ...progresso, amens: alternar(progresso.amens, chave) })}
+        >
+          <Heart className={cn("h-4 w-4", amem && "fill-current text-gold")} />
+          Amém
+        </Button>
+        <Button
+          variant="outline"
+          className={cn("gap-2", salvo && "border-olive bg-olive/10")}
+          onClick={() => atualizar({ ...progresso, salvos: alternar(progresso.salvos, chave) })}
+        >
+          <Bookmark className={cn("h-4 w-4", salvo && "fill-current text-olive")} />
+          {salvo ? "Salvo" : "Salvar"}
+        </Button>
+        <Button variant="outline" className="gap-2" onClick={compartilhar}>
+          <Share2 className="h-4 w-4" />
+          {copiado ? "Copiado" : "Enviar"}
+        </Button>
+      </section>
+    </article>
   );
 }
 
@@ -283,7 +365,7 @@ function FormularioNovoDevocional({
           titulo: titulo.trim(),
           versiculoBase: referencia,
           textoVersiculo,
-          conteudo: reflexao.trim(),
+          conteudo: normalizarTextoDevocional(reflexao),
           dataPublicacao: new Date().toISOString().slice(0, 10),
         }),
       });
@@ -484,6 +566,8 @@ export default function PaginaDevocionais() {
             versiculoTexto: hoje.textoVersiculo ?? "",
             versiculoReferencia: hoje.versiculoBase ?? "",
             conteudo: hoje.conteudo ?? "",
+            dataIso: hoje.dataPublicacao,
+            daPlataforma: hoje.origem === "PLATAFORMA",
           });
         } else {
           setDevocional(null);

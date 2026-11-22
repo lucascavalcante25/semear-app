@@ -172,6 +172,11 @@ public class BibliaService {
             .build();
     }
 
+    /** Nome em português do livro (ex.: "sl" -> "Salmos"), se o id for válido. */
+    public Optional<String> nomeLivro(String livroId) {
+        return Optional.ofNullable(LIVROS.get(livroId)).map(Livro::nome);
+    }
+
     public List<Versao> listarVersoes() {
         return new ArrayList<>(VERSOES.values());
     }

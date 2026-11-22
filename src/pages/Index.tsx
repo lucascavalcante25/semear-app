@@ -11,6 +11,7 @@ import {
   DestaqueMinhasEscalas,
   DestaqueProximoCulto,
   DestaqueProximoEvento,
+  DestaqueDevocionalHoje,
 } from "@/components/dashboard";
 import { BannerInformativoDashboard } from "@/components/dashboard/BannerInformativoDashboard";
 import { AlertasSecretariaEscalas } from "@/components/escalas/AlertasSecretariaEscalas";
@@ -72,6 +73,8 @@ const Inicio = () => {
         </div>
 
         <BannerInformativoDashboard />
+
+        <DestaqueDevocionalHoje />
 
         <DestaqueProximoCulto />
 

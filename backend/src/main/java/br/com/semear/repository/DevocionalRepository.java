@@ -18,7 +18,7 @@ public interface DevocionalRepository extends JpaRepository<Devocional, Long> {
 
     Page<Devocional> findAllByIgrejaIdOrderByDataPublicacaoDesc(Long igrejaId, Pageable pageable);
 
-    Optional<Devocional> findFirstByDataPublicacaoOrderByIdDesc(LocalDate data);
+    Optional<Devocional> findFirstByIgrejaIdAndDataPublicacaoOrderByIdDesc(Long igrejaId, LocalDate data);
 
-    Page<Devocional> findByDataPublicacaoBeforeOrderByDataPublicacaoDesc(LocalDate data, Pageable pageable);
+    Page<Devocional> findByIgrejaIdAndDataPublicacaoBeforeOrderByDataPublicacaoDesc(Long igrejaId, LocalDate data, Pageable pageable);
 }
