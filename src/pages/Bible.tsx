@@ -36,6 +36,7 @@ import {
   type LivroBiblia,
 } from "@/data/bible-books";
 import { cn } from "@/lib/utils";
+import { requisicaoApi } from "@/modules/api/client";
 import { usarAutenticacao } from "@/contexts/AuthContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import {
@@ -87,82 +88,11 @@ import type {
   ResultadoBuscaBiblia,
 } from "@/modules/bible/types";
 
-const URL_API_BIBLIA = "https://bible-api.com";
-const VERSAO_PADRAO = "almeida";
+// O texto bíblico vem do nosso back-end (/api/biblia), que guarda cada capítulo no banco.
+const VERSAO_PADRAO = "blivre";
+const VERSOES_SUPORTADAS = new Set(["blivre", "bpm", "onbv"]);
 
-const IDS_VERSOES_PREFERIDAS = [
-  "almeida",
-  "kjv",
-];
 
-const NOMES_LIVROS_INGLES: Record<string, string> = {
-  gn: "Genesis",
-  ex: "Exodus",
-  lv: "Leviticus",
-  nm: "Numbers",
-  dt: "Deuteronomy",
-  js: "Joshua",
-  jz: "Judges",
-  rt: "Ruth",
-  "1sm": "1 Samuel",
-  "2sm": "2 Samuel",
-  "1rs": "1 Kings",
-  "2rs": "2 Kings",
-  "1cr": "1 Chronicles",
-  "2cr": "2 Chronicles",
-  ed: "Ezra",
-  ne: "Nehemiah",
-  et: "Esther",
-  jo: "Job",
-  sl: "Psalms",
-  pv: "Proverbs",
-  ec: "Ecclesiastes",
-  ct: "Song of Solomon",
-  is: "Isaiah",
-  jr: "Jeremiah",
-  lm: "Lamentations",
-  ez: "Ezekiel",
-  dn: "Daniel",
-  os: "Hosea",
-  jl: "Joel",
-  am: "Amos",
-  ob: "Obadiah",
-  jn: "Jonah",
-  mq: "Micah",
-  na: "Nahum",
-  hc: "Habakkuk",
-  sf: "Zephaniah",
-  ag: "Haggai",
-  zc: "Zechariah",
-  ml: "Malachi",
-  mt: "Matthew",
-  mc: "Mark",
-  lc: "Luke",
-  jo2: "John",
-  at: "Acts",
-  rm: "Romans",
-  "1co": "1 Corinthians",
-  "2co": "2 Corinthians",
-  gl: "Galatians",
-  ef: "Ephesians",
-  fp: "Philippians",
-  cl: "Colossians",
-  "1ts": "1 Thessalonians",
-  "2ts": "2 Thessalonians",
-  "1tm": "1 Timothy",
-  "2tm": "2 Timothy",
-  tt: "Titus",
-  fm: "Philemon",
-  hb: "Hebrews",
-  tg: "James",
-  "1pe": "1 Peter",
-  "2pe": "2 Peter",
-  "1jo": "1 John",
-  "2jo": "2 John",
-  "3jo": "3 John",
-  jd: "Jude",
-  ap: "Revelation",
-};
 
 type VersiculoCapitulo = {
   book_name: string;
@@ -176,6 +106,7 @@ type RespostaCapitulo = {
   reference: string;
   translation_id: string;
   translation_name: string;
+  credito?: string;
 };
 
 type InfoVersao = {
@@ -185,34 +116,13 @@ type InfoVersao = {
   language_code: string;
 };
 
-type RespostaVersao = {
-  translations: InfoVersao[];
-};
 
 const VERSOES_FALLBACK: InfoVersao[] = [
   {
-    identifier: "almeida",
-    name: "João Ferreira de Almeida",
+    identifier: "blivre",
+    name: "Bíblia Livre",
     language: "Portuguese",
     language_code: "por",
-  },
-  {
-    identifier: "kjv",
-    name: "King James Version",
-    language: "English",
-    language_code: "eng",
-  },
-  {
-    identifier: "bbe",
-    name: "Bible in Basic English",
-    language: "English",
-    language_code: "eng",
-  },
-  {
-    identifier: "web",
-    name: "World English Bible",
-    language: "English",
-    language_code: "eng",
   },
 ];
 
@@ -227,19 +137,6 @@ const CLASSES_MARCACAO: Record<CorDestaque, string> = {
 const obterRotuloVersao = (version: string, versions: InfoVersao[]) => {
   const match = versions.find((item) => item.identifier === version);
   return match?.name ?? version.toUpperCase();
-};
-
-const obterNomeLivroParaVersao = (book: LivroBiblia, version?: InfoVersao) => {
-  if (!version || version.language_code === "por") {
-    return book.name;
-  }
-
-  return NOMES_LIVROS_INGLES[book.id] ?? book.name;
-};
-
-const montarConsultaApiBiblia = (bookName: string, chapter: number) => {
-  const rawQuery = `${bookName} ${chapter}`;
-  return encodeURIComponent(rawQuery).replace(/%20/g, "+");
 };
 
 function CartaoLivro({
@@ -329,73 +226,13 @@ export default function Biblia() {
 
     const loadVersions = async () => {
       try {
-        const response = await fetch(`${URL_API_BIBLIA}/data`, {
+        const versionsFinal = await requisicaoApi<InfoVersao[]>("/api/biblia/versoes", {
+          auth: true,
           signal: controller.signal,
         });
-
-        if (!response.ok) {
-          throw new Error("Não foi possível carregar as versões.");
+        if (!Array.isArray(versionsFinal) || versionsFinal.length === 0) {
+          throw new Error("Nenhuma versão disponível.");
         }
-
-        const data = (await response.json()) as RespostaVersao;
-        const translations = Array.isArray(data?.translations)
-          ? data.translations
-          : [];
-
-        const preferredSet = new Set(IDS_VERSOES_PREFERIDAS);
-        const filtered = translations.filter(
-          (version) =>
-            preferredSet.has(version.identifier) || version.language_code === "por",
-        );
-        const sorted = filtered.sort((a, b) => {
-          const aPreferred = preferredSet.has(a.identifier) ? 0 : 1;
-          const bPreferred = preferredSet.has(b.identifier) ? 0 : 1;
-          if (aPreferred !== bPreferred) {
-            return aPreferred - bPreferred;
-          }
-          return a.name.localeCompare(b.name);
-        });
-        const versionsToUse = sorted.length > 0 ? sorted : VERSOES_FALLBACK;
-
-        const referenceBook = livrosBiblia[0];
-        const referenceChapter = 1;
-        const validated = await Promise.all(
-          versionsToUse.map(async (version) => {
-            const bookName = obterNomeLivroParaVersao(referenceBook, version);
-            const query = montarConsultaApiBiblia(bookName, referenceChapter);
-            try {
-              const validationResponse = await fetch(
-                `${URL_API_BIBLIA}/${query}?translation=${version.identifier}`,
-                { signal: controller.signal },
-              );
-              if (!validationResponse.ok) {
-                return null;
-              }
-              const validationData = (await validationResponse.json()) as RespostaCapitulo;
-              if (!Array.isArray(validationData.verses) || validationData.verses.length === 0) {
-                return null;
-              }
-              return version;
-            } catch (error) {
-              if ((error as Error).name === "AbortError") {
-                return null;
-              }
-              return null;
-            }
-          }),
-        );
-
-        const workingVersions = validated.filter(
-          (version): version is InfoVersao => Boolean(version),
-        );
-        const combined = [...workingVersions, ...VERSOES_FALLBACK];
-        const uniqueMap = new Map<string, InfoVersao>();
-        combined.forEach((version) => {
-          if (!uniqueMap.has(version.identifier)) {
-            uniqueMap.set(version.identifier, version);
-          }
-        });
-        const versionsFinal = Array.from(uniqueMap.values());
 
         setAvailableVersions(versionsFinal);
         setSelectedVersion((previous) =>
@@ -434,7 +271,7 @@ export default function Biblia() {
       setVersoFim(verseEnd);
       setVersiculoAtivo(verseStart);
     }
-    if (version) {
+    if (version && VERSOES_SUPORTADAS.has(version)) {
       setSelectedVersion(version);
     }
   }, [searchParams]);
@@ -474,21 +311,10 @@ export default function Biblia() {
       setChapterError(null);
 
       try {
-        const selectedVersionInfo = versionsForSelect.find(
-          (version) => version.identifier === selectedVersion,
+        const data = await requisicaoApi<RespostaCapitulo>(
+          `/api/biblia/${selectedVersion}/${selectedBook.id}/${selectedChapter}`,
+          { auth: true, signal: controller.signal },
         );
-        const bookName = obterNomeLivroParaVersao(selectedBook, selectedVersionInfo);
-        const query = montarConsultaApiBiblia(bookName, selectedChapter);
-        const response = await fetch(
-          `${URL_API_BIBLIA}/${query}?translation=${selectedVersion}`,
-          { signal: controller.signal },
-        );
-
-        if (!response.ok) {
-          throw new Error("Não foi possível carregar este capítulo.");
-        }
-
-        const data = (await response.json()) as RespostaCapitulo;
         setChapterData(data);
         if (selectedBook) {
           salvarCapituloCache(
@@ -1168,6 +994,11 @@ export default function Biblia() {
                       );
                     })()
                   ))}
+                  {chapterData?.credito && (
+                    <p className="text-xs text-muted-foreground pt-4 border-t">
+                      {chapterData.credito}
+                    </p>
+                  )}
                   {!chapterData && (
                     <p className="text-sm text-muted-foreground">
                       Selecione a versão e aguarde o carregamento do capítulo.

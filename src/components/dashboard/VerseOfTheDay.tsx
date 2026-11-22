@@ -67,7 +67,7 @@ export function VersiculoDoDia() {
       chapter: String(reference.chapter),
       verseStart: String(reference.verseRange.start),
       verseEnd: String(reference.verseRange.end),
-      version: "almeida",
+      version: "blivre",
     });
     navigate(`/biblia?${params.toString()}`);
   };
@@ -118,7 +118,7 @@ export function VersiculoDoDia() {
                 }
                 setIsFavorite(false);
               } else {
-                adicionarFavorito(userId, reference, "almeida");
+                adicionarFavorito(userId, reference, "blivre");
                 setIsFavorite(true);
               }
             }}

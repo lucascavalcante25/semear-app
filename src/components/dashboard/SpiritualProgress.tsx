@@ -382,7 +382,7 @@ export function ProgressoEspiritual() {
       chapter: String(referencia.chapter),
       verseStart: String(referencia.verseStart),
       verseEnd: String(referencia.verseEnd),
-      version: "almeida",
+      version: "blivre",
     });
     setModalAtrasadosAberto(false);
     navigate(`/biblia?${params.toString()}`);

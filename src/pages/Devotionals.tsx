@@ -39,8 +39,7 @@ import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import { buildBibliaUrl } from "@/lib/versiculo-ref";
 import { livrosBiblia, type LivroBiblia } from "@/data/bible-books";
 
-const URL_API_BIBLIA = "https://bible-api.com";
-const VERSAO_BIBLIA = "almeida";
+const VERSAO_BIBLIA = "blivre";
 
 const MESES = [
   "JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO",
@@ -222,13 +221,10 @@ function FormularioNovoDevocional({
     setCarregandoVersos(true);
     setErroVersos(null);
     try {
-      const ref = `${livro.name} ${capitulo}`;
-      const query = encodeURIComponent(ref).replace(/%20/g, "+");
-      const res = await fetch(
-        `${URL_API_BIBLIA}/${query}?translation=${VERSAO_BIBLIA}`
+      const data = await requisicaoApi<RespostaCapituloApi>(
+        `/api/biblia/${VERSAO_BIBLIA}/${livro.id}/${capitulo}`,
+        { auth: true },
       );
-      if (!res.ok) throw new Error("Falha ao carregar capítulo");
-      const data = (await res.json()) as RespostaCapituloApi;
       if (!Array.isArray(data?.verses) || data.verses.length === 0) {
         throw new Error("Capítulo não encontrado");
       }

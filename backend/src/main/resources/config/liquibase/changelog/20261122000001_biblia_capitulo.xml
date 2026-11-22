@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Capítulos da Bíblia servidos pelo próprio back-end (cache permanente das versões de licença aberta). -->
+    <changeSet id="20261122000001-1" author="semear">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="biblia_capitulo"/>
+            </not>
+        </preConditions>
+        <createTable tableName="biblia_capitulo">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="versao" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="livro_id" type="varchar(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="capitulo" type="integer">
+                <constraints nullable="false"/>
+            </column>
+            <column name="livro_nome" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="versiculos_json" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <column name="criado_em" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint
+            tableName="biblia_capitulo"
+            columnNames="versao, livro_id, capitulo"
+            constraintName="ux_biblia_capitulo_versao_livro_cap"/>
+    </changeSet>
+</databaseChangeLog>
