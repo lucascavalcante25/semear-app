@@ -29,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = "ROLE_SUPER_ADMIN")
 class DiaPlanoLeituraResourceIT {
 
     private static final Integer DEFAULT_NUMERO_DIA = 1;

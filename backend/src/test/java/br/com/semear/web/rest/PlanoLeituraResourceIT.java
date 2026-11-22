@@ -32,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = "ROLE_SUPER_ADMIN")
 class PlanoLeituraResourceIT {
 
     private static final String DEFAULT_NOME = "AAAAAAAAAA";

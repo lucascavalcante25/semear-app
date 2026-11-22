@@ -23,6 +23,8 @@ import tech.jhipster.web.util.ResponseUtil;
 /**
  * REST controller for managing {@link br.com.semear.domain.CapituloBibliaCache}.
  */
+// Endpoints de manutenção (CRUD gerado). Dados globais ou sem escopo de igreja: só a plataforma mexe.
+@PreAuthorize("hasAuthority('ROLE_SUPER_ADMIN')")
 @RestController
 @RequestMapping("/api/capitulo-biblia-caches")
 @Transactional
@@ -160,7 +162,6 @@ public class CapituloBibliaCacheResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of capituloBibliaCaches in body.
      */
     @GetMapping("")
-    @PreAuthorize("hasAuthority('ROLE_SUPER_ADMIN')")
     public List<CapituloBibliaCache> getAllCapituloBibliaCaches() {
         LOG.debug("REST request to get all CapituloBibliaCaches");
         return capituloBibliaCacheRepository.findAll();

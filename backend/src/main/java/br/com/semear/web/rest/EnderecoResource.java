@@ -2,9 +2,7 @@ package br.com.semear.web.rest;
 
 import br.com.semear.domain.Endereco;
 import br.com.semear.repository.EnderecoRepository;
-import br.com.semear.security.AuthoritiesConstants;
 import br.com.semear.web.rest.errors.BadRequestAlertException;
-import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
@@ -16,10 +14,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.HeaderUtil;
 import tech.jhipster.web.util.ResponseUtil;
 
+// Endpoints de manutenção (CRUD gerado). Dados globais ou sem escopo de igreja: só a plataforma mexe.
+@PreAuthorize("hasAuthority('ROLE_SUPER_ADMIN')")
 @RestController
 @RequestMapping("/api/enderecos")
 @Transactional
@@ -38,7 +39,6 @@ public class EnderecoResource {
     }
 
     @PostMapping("")
-    @RolesAllowed({ AuthoritiesConstants.ADMIN, AuthoritiesConstants.ADMIN_IGREJA, AuthoritiesConstants.SECRETARIA })
     public ResponseEntity<Endereco> createEndereco(@Valid @RequestBody Endereco endereco) throws URISyntaxException {
         LOG.debug("REST request to save Endereco : {}", endereco);
         if (endereco.getId() != null) {
@@ -51,7 +51,6 @@ public class EnderecoResource {
     }
 
     @PutMapping("/{id}")
-    @RolesAllowed({ AuthoritiesConstants.ADMIN, AuthoritiesConstants.ADMIN_IGREJA, AuthoritiesConstants.SECRETARIA })
     public ResponseEntity<Endereco> updateEndereco(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody Endereco endereco
@@ -73,7 +72,6 @@ public class EnderecoResource {
     }
 
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
-    @RolesAllowed({ AuthoritiesConstants.ADMIN, AuthoritiesConstants.ADMIN_IGREJA, AuthoritiesConstants.SECRETARIA })
     public ResponseEntity<Endereco> partialUpdateEndereco(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody Endereco endereco
@@ -124,7 +122,6 @@ public class EnderecoResource {
     }
 
     @GetMapping("/{id}")
-    @RolesAllowed({ AuthoritiesConstants.ADMIN, AuthoritiesConstants.ADMIN_IGREJA, AuthoritiesConstants.SECRETARIA })
     public ResponseEntity<Endereco> getEndereco(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Endereco : {}", id);
         Optional<Endereco> endereco = enderecoRepository.findById(id);
@@ -132,7 +129,6 @@ public class EnderecoResource {
     }
 
     @DeleteMapping("/{id}")
-    @RolesAllowed({ AuthoritiesConstants.ADMIN, AuthoritiesConstants.ADMIN_IGREJA, AuthoritiesConstants.SECRETARIA })
     public ResponseEntity<Void> deleteEndereco(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Endereco : {}", id);
         enderecoRepository.deleteById(id);

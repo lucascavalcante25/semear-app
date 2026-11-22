@@ -151,6 +151,19 @@ class TenantIsolationIT {
         mockMvc.perform(get("/api/visitantes/{id}", visitanteB.getId())).andExpect(status().isBadRequest());
     }
 
+    @Test
+    @WithMockUser(username = "tenantusera", authorities = AuthoritiesConstants.SECRETARIA)
+    void enderecosNaoFicamExpostosParaIgrejas() throws Exception {
+        mockMvc.perform(get("/api/enderecos/{id}", 1L)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "tenantusera", authorities = AuthoritiesConstants.MEMBRO)
+    void membroNaoAlteraConteudoGlobal() throws Exception {
+        mockMvc.perform(get("/api/plano-leituras")).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/capitulo-biblia-caches/{id}", 1L)).andExpect(status().isForbidden());
+    }
+
     private Igreja criarIgreja(String nome) {
         Igreja igreja = new Igreja();
         igreja.setNome(nome);

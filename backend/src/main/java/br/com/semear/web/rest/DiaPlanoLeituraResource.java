@@ -18,6 +18,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tech.jhipster.web.util.HeaderUtil;
@@ -27,6 +28,8 @@ import tech.jhipster.web.util.ResponseUtil;
 /**
  * REST controller for managing {@link br.com.semear.domain.DiaPlanoLeitura}.
  */
+// Endpoints de manutenção (CRUD gerado). Dados globais ou sem escopo de igreja: só a plataforma mexe.
+@PreAuthorize("hasAuthority('ROLE_SUPER_ADMIN')")
 @RestController
 @RequestMapping("/api/dia-plano-leituras")
 @Transactional
