@@ -32,6 +32,7 @@ services:
       SEMEAR_DB_URL: jdbc:postgresql://db:5432/semear
       SEMEAR_DB_USER: semear
       SEMEAR_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET: ${JWT_BASE64_SECRET:?Defina JWT_BASE64_SECRET no .env do servidor (openssl rand -base64 64)}
       SEMEAR_CORS_ORIGINS: ${SEMEAR_CORS_ORIGINS:-https://minha-igreja-digital-app.vercel.app}
       SEMEAR_PUBLIC_API_URL: ${SEMEAR_PUBLIC_API_URL:-https://minha-igreja-digital.duckdns.org}
       SEMEAR_MAIL_BASE_URL: ${SEMEAR_MAIL_BASE_URL:-https://minha-igreja-digital-app.vercel.app}
