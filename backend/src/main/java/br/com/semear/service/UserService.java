@@ -197,6 +197,7 @@ public class UserService {
             user.setModules(String.join(",", userDTO.getModules()));
         }
         if (userDTO.getAuthorities() != null && !userDTO.getAuthorities().isEmpty()) {
+            validarAlteracaoDePapeis(Set.of(), userDTO.getAuthorities());
             Set<Authority> authorities = userDTO
                 .getAuthorities()
                 .stream()
@@ -398,11 +399,13 @@ public class UserService {
                 user.setDataMembroSince(userDTO.getDataMembroSince());
                 user.setSexo(userDTO.getSexo());
                 if (userDTO.getPaiId() != null) {
+                    userRepository.findById(userDTO.getPaiId()).ifPresent(pai -> tenantService.validarMesmaIgreja(pai.getIgreja()));
                     user.setPai(userRepository.findById(userDTO.getPaiId()).orElse(null));
                 } else {
                     user.setPai(null);
                 }
                 if (userDTO.getMaeId() != null) {
+                    userRepository.findById(userDTO.getMaeId()).ifPresent(mae -> tenantService.validarMesmaIgreja(mae.getIgreja()));
                     user.setMae(userRepository.findById(userDTO.getMaeId()).orElse(null));
                 } else {
                     user.setMae(null);
@@ -410,6 +413,7 @@ public class UserService {
                 if (userDTO.getModules() != null) {
                     user.setModules(userDTO.getModules().isEmpty() ? null : String.join(",", userDTO.getModules()));
                 }
+                validarAlteracaoDePapeis(user, userDTO);
                 Set<Authority> managedAuthorities = user.getAuthorities();
                 managedAuthorities.clear();
                 if (userDTO.getCargoIds() != null && !userDTO.getCargoIds().isEmpty()) {
@@ -453,6 +457,58 @@ public class UserService {
                 igrejaCargoService.enriquecerAdminUserDto(user, dto);
                 return dto;
             });
+    }
+
+    /**
+     * Impede escalada de privilégio: papéis de plataforma (SUPER_ADMIN, ADMIN) só podem ser
+     * concedidos ou retirados por SUPER_ADMIN, e ADMIN_IGREJA só por quem já administra.
+     * Papéis que o usuário já tinha e continuam iguais não são checados, para não travar edições comuns.
+     */
+    private void validarAlteracaoDePapeis(User user, AdminUserDTO userDTO) {
+        Set<String> atuais = user.getAuthorities().stream().map(Authority::getName).collect(Collectors.toSet());
+        Set<String> novos;
+        if (userDTO.getCargoIds() != null && !userDTO.getCargoIds().isEmpty()) {
+            novos = igrejaCargoService.derivarAuthoritiesDosCargos(userDTO.getCargoIds().stream().toList());
+            if (novos.isEmpty() && userDTO.getAuthorities() != null) {
+                novos = userDTO.getAuthorities();
+            }
+        } else if (userDTO.getAuthorities() != null && !userDTO.getAuthorities().isEmpty()) {
+            novos = userDTO.getAuthorities();
+        } else {
+            novos = Set.of();
+        }
+        validarAlteracaoDePapeis(atuais, novos);
+    }
+
+    private void validarAlteracaoDePapeis(Set<String> atuais, Set<String> novos) {
+        Set<String> alterados = new HashSet<>(novos);
+        alterados.addAll(atuais);
+        Set<String> mantidos = new HashSet<>(novos);
+        mantidos.retainAll(atuais);
+        alterados.removeAll(mantidos);
+        for (String papel : alterados) {
+            if (!papelAtribuivelPeloUsuarioAtual(papel)) {
+                throw new BadRequestAlertException(
+                    "Você não tem permissão para conceder ou retirar o papel " + papel,
+                    "userManagement",
+                    "papelnaopermitido"
+                );
+            }
+        }
+    }
+
+    private boolean papelAtribuivelPeloUsuarioAtual(String papel) {
+        if (AuthoritiesConstants.SUPER_ADMIN.equals(papel) || AuthoritiesConstants.ADMIN.equals(papel)) {
+            return SecurityUtils.hasCurrentUserAnyOfAuthorities(AuthoritiesConstants.SUPER_ADMIN);
+        }
+        if (AuthoritiesConstants.ADMIN_IGREJA.equals(papel)) {
+            return SecurityUtils.hasCurrentUserAnyOfAuthorities(
+                AuthoritiesConstants.SUPER_ADMIN,
+                AuthoritiesConstants.ADMIN,
+                AuthoritiesConstants.ADMIN_IGREJA
+            );
+        }
+        return true;
     }
 
     public void deleteUser(String login) {
