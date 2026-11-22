@@ -34,7 +34,8 @@ public class TenantService {
         if (isSuperAdmin()) {
             return igrejaRepository.findById(1L).orElseThrow(() -> new BadRequestAlertException("Igreja padrão não encontrada", "igreja", "naoencontrada"));
         }
-        return igrejaRepository.findById(1L).orElseThrow(() -> new BadRequestAlertException("Usuário sem igreja", "igreja", "semigreja"));
+        // Usuário comum sem igreja não pode cair em nenhum tenant: bloquear evita acesso aos dados de outra igreja.
+        throw new BadRequestAlertException("Usuário sem igreja", "igreja", "semigreja");
     }
 
     public Long getIgrejaIdAtual() {

@@ -175,6 +175,7 @@ public class UserService {
 
     public User createUser(AdminUserDTO userDTO) {
         User user = new User();
+        user.setIgreja(tenantService.resolverIgrejaParaCriacao());
         user.setLogin(userDTO.getLogin().toLowerCase());
         user.setFirstName(normalizarNome(userDTO.getFirstName()));
         user.setLastName(normalizarNome(userDTO.getLastName()));
@@ -243,6 +244,7 @@ public class UserService {
         String[] partes = NomePessoaUtils.dividirNomeCompleto(nomeFormatado);
 
         User user = new User();
+        user.setIgreja(tenantService.resolverIgrejaParaCriacao());
         user.setLogin(login);
         user.setFirstName(partes[0]);
         user.setLastName(partes[1]);

@@ -79,6 +79,7 @@ class TenantIsolationIT {
         igrejaB = criarIgreja("Igreja Tenant B");
         usuarioA = criarUsuario("tenantusera", igrejaA, AuthoritiesConstants.MEMBRO);
         User usuarioB = criarUsuario("tenantuserb", igrejaB, AuthoritiesConstants.MEMBRO);
+        criarUsuario("tenantsemigreja", null, AuthoritiesConstants.MEMBRO);
 
         pedidoB = new PedidoOracao();
         pedidoB.setIgreja(igrejaB);
@@ -141,6 +142,13 @@ class TenantIsolationIT {
         mockMvc.perform(get("/api/visitantes")).andExpect(status().isOk());
         long count = visitanteRepository.countByIgrejaId(igrejaA.getId());
         org.assertj.core.api.Assertions.assertThat(count).isZero();
+    }
+
+    @Test
+    @WithMockUser(username = "tenantsemigreja", authorities = AuthoritiesConstants.MEMBRO)
+    void usuarioSemIgrejaNaoAcessaDadosDeNenhumaIgreja() throws Exception {
+        mockMvc.perform(get("/api/visitantes")).andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/visitantes/{id}", visitanteB.getId())).andExpect(status().isBadRequest());
     }
 
     private Igreja criarIgreja(String nome) {
