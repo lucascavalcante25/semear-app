@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Copy, Wallet, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -66,6 +67,9 @@ export function PixOfertaCompacto() {
           <Button variant="secondary" size="sm" className="w-full gap-2" onClick={handleCopiar}>
             {copiado ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             {copiado ? "Chave copiada!" : `Copiar ${labelTipoChave(pix.tipoChavePix)}`}
+          </Button>
+          <Button asChild variant="link" size="sm" className="w-full">
+            <Link to="/ofertar">QR Code, valor e campanhas</Link>
           </Button>
         </div>
       </PopoverContent>

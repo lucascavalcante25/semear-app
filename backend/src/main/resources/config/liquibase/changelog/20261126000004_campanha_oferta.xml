@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Campanhas de oferta (ex.: reforma do templo). O código vai no Pix e aparece no extrato. -->
+    <changeSet id="20261126000004-1" author="semear">
+        <createTable tableName="campanha_oferta">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="igreja_id" type="bigint"><constraints nullable="false"/></column>
+            <column name="titulo" type="varchar(120)"><constraints nullable="false"/></column>
+            <column name="descricao" type="varchar(500)"/>
+            <column name="meta" type="decimal(12,2)"/>
+            <column name="arrecadado" type="decimal(12,2)" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="data_fim" type="date"/>
+            <column name="codigo" type="varchar(25)"/>
+            <column name="ativo" type="boolean" defaultValueBoolean="true"><constraints nullable="false"/></column>
+            <column name="criado_em" type="${datetimeType}"><constraints nullable="false"/></column>
+            <column name="atualizado_em" type="${datetimeType}"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="campanha_oferta" baseColumnNames="igreja_id"
+            constraintName="fk_campanha_oferta_igreja" referencedTableName="igreja" referencedColumnNames="id"/>
+        <createIndex tableName="campanha_oferta" indexName="idx_campanha_oferta_igreja">
+            <column name="igreja_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

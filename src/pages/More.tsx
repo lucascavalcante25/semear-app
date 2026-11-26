@@ -23,6 +23,7 @@ import {
   UserCheck,
   Trophy,
   Flag,
+  HandCoins,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usarAutenticacao } from "@/contexts/AuthContext";
@@ -131,6 +132,7 @@ export default function Mais() {
                   path="/desafios"
                 />
               )}
+              <MenuItem icon={HandCoins} label="Ofertar" description="Pix da igreja e campanhas" path="/ofertar" />
             </CardContent>
           </Card>
         </section>

@@ -70,7 +70,7 @@ export const PUBLIC_ROUTES = [
 ];
 
 /** Rotas autenticadas sem módulo específico (acesso liberado a qualquer usuário logado da igreja) */
-const AUTHENTICATED_OPEN_ROUTES = ["/sobre", "/mais", "/acesso-negado"];
+const AUTHENTICATED_OPEN_ROUTES = ["/sobre", "/mais", "/acesso-negado", "/ofertar", "/carteirinha"];
 
 export const ROUTE_TO_MODULE: Record<string, ModuleKey> = {
   "/": "dashboard",
@@ -521,5 +521,13 @@ export const podeGerenciarDesafios = (user: UserAccess | null | undefined): bool
   if (!user) return false;
   if (usuarioEhSuperAdmin(user)) return true;
   const roles: Role[] = ["admin", "admin_igreja", "pastor", "copastor", "lider"];
+  return roles.includes(user.role);
+};
+
+/** Quem cria e atualiza campanhas de oferta (espelha o @RolesAllowed do backend). */
+export const podeGerenciarCampanhas = (user: UserAccess | null | undefined): boolean => {
+  if (!user) return false;
+  if (usuarioEhSuperAdmin(user)) return true;
+  const roles: Role[] = ["admin", "admin_igreja", "pastor", "tesouraria"];
   return roles.includes(user.role);
 };

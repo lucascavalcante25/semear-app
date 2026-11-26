@@ -11,6 +11,7 @@ import {
   Settings,
   Trophy,
   Flag,
+  HandCoins,
   UserCheck,
   Church,
   LifeBuoy,
@@ -44,6 +45,7 @@ export const gruposMenuNavegacao: GrupoMenuNavegacao[] = [
       { icon: BookMarked, label: "Devocionais", path: "/devocionais" },
       { icon: Trophy, label: "Minha jornada", path: "/jornada" },
       { icon: Flag, label: "Desafios", path: "/desafios" },
+      { icon: HandCoins, label: "Ofertar", path: "/ofertar" },
     ],
   },
   {

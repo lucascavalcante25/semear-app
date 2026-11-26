@@ -140,4 +140,5 @@
     <include file="config/liquibase/changelog/20261126000001_jornada_biblia.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261126000002_desafio_leitura.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261126000003_devocional_horario.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261126000004_campanha_oferta.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>
