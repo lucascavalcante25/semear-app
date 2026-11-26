@@ -54,6 +54,7 @@ const NaoEncontrado = lazyComReload(() => import("./pages/NotFound"));
 const Jornada = lazyComReload(() => import("./pages/Jornada"));
 const Desafios = lazyComReload(() => import("./pages/Desafios"));
 const Ofertar = lazyComReload(() => import("./pages/Ofertar"));
+const Carteirinha = lazyComReload(() => import("./pages/Carteirinha"));
 const Sobre = lazyComReload(() => import("./pages/About"));
 const NotificacoesPagina = lazyComReload(() => import("./pages/Notifications"));
 const Departamentos = lazyComReload(() => import("./pages/Departamentos"));
@@ -298,6 +299,14 @@ const App = () => (
                 element={
                   <RequerAutenticacao>
                     <Ofertar />
+                  </RequerAutenticacao>
+                }
+              />
+              <Route
+                path="/carteirinha"
+                element={
+                  <RequerAutenticacao>
+                    <Carteirinha />
                   </RequerAutenticacao>
                 }
               />

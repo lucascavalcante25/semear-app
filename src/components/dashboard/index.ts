@@ -15,3 +15,5 @@ export { ProgressoEspiritual } from "./SpiritualProgress";
 export { BannerInformativoDashboard } from "./BannerInformativoDashboard";
 export { DestaqueDevocionalHoje } from "./DestaqueDevocionalHoje";
 export { DestaqueDesafio } from "./DestaqueDesafio";
+export { ComoEstouHoje } from "./ComoEstouHoje";
+export { CuidadoPastoral } from "./CuidadoPastoral";

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- "Como você está hoje?": um registro por membro por dia; só a liderança pastoral vê quem pediu cuidado. -->
+    <changeSet id="20261126000005-1" author="semear">
+        <createTable tableName="como_estou">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="usuario_id" type="bigint"><constraints nullable="false"/></column>
+            <column name="igreja_id" type="bigint"><constraints nullable="false"/></column>
+            <column name="data" type="date"><constraints nullable="false"/></column>
+            <column name="humor" type="varchar(20)"><constraints nullable="false"/></column>
+            <column name="comentario" type="varchar(300)"/>
+            <column name="atendido" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="atendido_por_id" type="bigint"/>
+            <column name="atualizado_em" type="${datetimeType}"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="como_estou" columnNames="usuario_id, data" constraintName="ux_como_estou_usuario_data"/>
+        <addForeignKeyConstraint baseTableName="como_estou" baseColumnNames="usuario_id"
+            constraintName="fk_como_estou_usuario" referencedTableName="jhi_user" referencedColumnNames="id" onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="como_estou" baseColumnNames="igreja_id"
+            constraintName="fk_como_estou_igreja" referencedTableName="igreja" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="como_estou" baseColumnNames="atendido_por_id"
+            constraintName="fk_como_estou_atendido_por" referencedTableName="jhi_user" referencedColumnNames="id" onDelete="SET NULL"/>
+        <createIndex tableName="como_estou" indexName="idx_como_estou_igreja_data">
+            <column name="igreja_id"/>
+            <column name="data"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

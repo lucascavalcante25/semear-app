@@ -24,6 +24,7 @@ import {
   Trophy,
   Flag,
   HandCoins,
+  IdCard,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usarAutenticacao } from "@/contexts/AuthContext";
@@ -133,6 +134,7 @@ export default function Mais() {
                 />
               )}
               <MenuItem icon={HandCoins} label="Ofertar" description="Pix da igreja e campanhas" path="/ofertar" />
+              <MenuItem icon={IdCard} label="Minha carteirinha" description="Carteira digital de membro" path="/carteirinha" />
             </CardContent>
           </Card>
         </section>

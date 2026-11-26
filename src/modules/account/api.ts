@@ -21,6 +21,9 @@ export type ContaDTO = {
   cep?: string | null;
   authorities?: string[];
   modules?: string[];
+  dataBatismo?: string | null;
+  dataMembroSince?: string | null;
+  createdDate?: string | null;
 };
 
 export const obterConta = async (): Promise<ContaDTO> => {
