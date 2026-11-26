@@ -73,7 +73,7 @@ public class JornadaBibliaService {
             salvarLeitura(new LeituraCapitulo(usuarioId, tenantService.getIgrejaIdAtual(), pedido.livro(), pedido.capitulo(), agora()));
             registrarDia(usuarioId, hoje(), DiaComDeus.ORIGEM_BIBLIA);
         } else if (!pedido.lido() && existente.isPresent()) {
-            LeituraCapitulo leitura = existente.get();
+            LeituraCapitulo leitura = existente.orElseThrow();
             leituraRepository.delete(leitura);
             leituraRepository.flush();
             removerDiaSeVazio(usuarioId, leitura.getLidoEm().atZone(FUSO).toLocalDate());

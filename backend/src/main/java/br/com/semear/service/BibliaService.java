@@ -194,7 +194,7 @@ public class BibliaService {
 
         Optional<BibliaCapitulo> salvo = repository.findFirstByVersaoAndLivroIdAndCapitulo(versaoId, livroId, capitulo);
         List<Versiculo> versiculos = salvo.isPresent()
-            ? lerVersiculos(salvo.get().getVersiculosJson())
+            ? lerVersiculos(salvo.orElseThrow().getVersiculosJson())
             : buscarESalvar(versao, livroId, livro, capitulo);
 
         if (versiculos.isEmpty()) {
