@@ -45,7 +45,7 @@ public class ComoEstouService {
 
     @Transactional(readOnly = true)
     public Optional<ComoEstouDTO> hoje() {
-        return repository.findByUsuarioIdAndData(tenantService.getUsuarioAtual().getId(), hoje()).map(ComoEstouService::toDto);
+        return repository.findByUsuarioIdAndData(tenantService.getUsuarioAtual().getId(), dataDeHoje()).map(ComoEstouService::toDto);
     }
 
     /** Um registro por dia: responder de novo atualiza o do dia. */
@@ -56,7 +56,7 @@ public class ComoEstouService {
             throw new BadRequestAlertException("Escreva até " + MAX_COMENTARIO + " caracteres", "comoestou", "comentario");
         }
         Long usuarioId = tenantService.getUsuarioAtual().getId();
-        LocalDate hoje = hoje();
+        LocalDate hoje = dataDeHoje();
         ComoEstou registro = repository.findByUsuarioIdAndData(usuarioId, hoje).orElseGet(ComoEstou::new);
         if (registro.getId() == null) {
             registro.setUsuarioId(usuarioId);
@@ -80,7 +80,7 @@ public class ComoEstouService {
     public List<ComoEstouDTO.Cuidado> listaDeCuidado() {
         List<ComoEstou> registros = repository.findByIgrejaIdAndDataGreaterThanEqualAndHumorInAndAtendidoIsFalseOrderByDataDesc(
             tenantService.getIgrejaIdAtual(),
-            hoje().minusDays(DIAS_LISTA_CUIDADO - 1L),
+            dataDeHoje().minusDays(DIAS_LISTA_CUIDADO - 1L),
             EnumSet.of(ComoEstou.Humor.TRISTE, ComoEstou.Humor.QUERO_CONVERSAR)
         );
         if (registros.isEmpty()) {
@@ -135,7 +135,7 @@ public class ComoEstouService {
         return new ComoEstouDTO(r.getData(), r.getHumor().name(), r.getComentario());
     }
 
-    private LocalDate hoje() {
+    private LocalDate dataDeHoje() {
         return LocalDate.now(clock.withZone(JornadaBibliaService.FUSO));
     }
 }
