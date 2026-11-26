@@ -16,7 +16,13 @@ import {
 } from "@/modules/notificacoes/push";
 import { toast } from "sonner";
 
-type CampoPreferencia = keyof PreferenciasNotificacao;
+type CampoPreferencia = Exclude<keyof PreferenciasNotificacao, "devocionalHorario" | "horarioSilenciosoInicio" | "horarioSilenciosoFim">;
+
+/** Das 5h às 22h, de meia em meia hora. */
+const HORARIOS_DEVOCIONAL = Array.from({ length: 35 }, (_, i) => {
+  const minutos = 5 * 60 + i * 30;
+  return `${String(Math.floor(minutos / 60)).padStart(2, "0")}:${minutos % 60 === 0 ? "00" : "30"}`;
+});
 
 /** Flags cobertos por "Avisos gerais" (eventos, cultos, escalas, departamentos). */
 function payloadAvisosGerais(valor: boolean): PreferenciasNotificacao {
@@ -149,6 +155,18 @@ export function PushPreferenciasCard() {
     }
   };
 
+  const atualizarHorarioDevocional = async (horario: string) => {
+    setSalvando(true);
+    try {
+      setPrefs(await atualizarPreferenciasNotificacao({ devocionalHorario: `${horario}:00` }));
+      toast.success(`Lembrete do devocional às ${horario}.`);
+    } catch {
+      toast.error("Não foi possível salvar o horário.");
+    } finally {
+      setSalvando(false);
+    }
+  };
+
   const campos: { key: CampoPreferencia; label: string; descricao?: string }[] = [
     {
       key: "avisosGeraisAtivo",
@@ -238,6 +256,27 @@ export function PushPreferenciasCard() {
                 />
               </div>
             ))}
+            {prefs.devocionalAtivo && (
+              <div className="flex items-center justify-between gap-4 pl-3">
+                <div className="min-w-0 flex-1">
+                  <Label htmlFor="devocionalHorario">Horário do devocional</Label>
+                  <p className="text-xs text-muted-foreground mt-0.5">Escolha o melhor momento do seu dia.</p>
+                </div>
+                <select
+                  id="devocionalHorario"
+                  className="h-9 rounded-md border bg-background px-2 text-sm"
+                  disabled={salvando}
+                  value={(prefs.devocionalHorario ?? "06:30").slice(0, 5)}
+                  onChange={(e) => void atualizarHorarioDevocional(e.target.value)}
+                >
+                  {HORARIOS_DEVOCIONAL.map((h) => (
+                    <option key={h} value={h}>
+                      {h}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
         )}
       </CardContent>

@@ -272,6 +272,7 @@ public class PushNotificationService {
         if (dto.getEventosAtivo() != null) pref.setEventosAtivo(dto.getEventosAtivo());
         if (dto.getEscalasAtivo() != null) pref.setEscalasAtivo(dto.getEscalasAtivo());
         if (dto.getDevocionalAtivo() != null) pref.setDevocionalAtivo(dto.getDevocionalAtivo());
+        if (dto.getDevocionalHorario() != null) pref.setDevocionalHorario(LembreteDevocional.normalizarHorario(dto.getDevocionalHorario()));
         if (dto.getAvisosGeraisAtivo() != null) pref.setAvisosGeraisAtivo(dto.getAvisosGeraisAtivo());
         if (dto.getDepartamentosAtivo() != null) pref.setDepartamentosAtivo(dto.getDepartamentosAtivo());
         if (dto.getCultosAtivo() != null) pref.setCultosAtivo(dto.getCultosAtivo());
@@ -538,6 +539,7 @@ public class PushNotificationService {
         dto.setEventosAtivo(pref.getEventosAtivo());
         dto.setEscalasAtivo(pref.getEscalasAtivo());
         dto.setDevocionalAtivo(pref.getDevocionalAtivo());
+        dto.setDevocionalHorario(LembreteDevocional.horarioOuPadrao(pref.getDevocionalHorario()));
         dto.setAvisosGeraisAtivo(pref.getAvisosGeraisAtivo());
         dto.setDepartamentosAtivo(pref.getDepartamentosAtivo());
         dto.setCultosAtivo(pref.getCultosAtivo());

@@ -11,6 +11,8 @@ export interface PreferenciasNotificacao {
   eventosAtivo?: boolean;
   escalasAtivo?: boolean;
   devocionalAtivo?: boolean;
+  /** "HH:mm:ss" no fuso de Brasília. */
+  devocionalHorario?: string;
   avisosGeraisAtivo?: boolean;
   departamentosAtivo?: boolean;
   cultosAtivo?: boolean;

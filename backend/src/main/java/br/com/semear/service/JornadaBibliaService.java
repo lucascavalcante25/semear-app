@@ -81,6 +81,13 @@ public class JornadaBibliaService {
         return montar(usuarioId);
     }
 
+    /** Sequência de um usuário qualquer (uso interno, ex.: lembretes). */
+    @Transactional(readOnly = true)
+    public SequenciaDias.Resultado sequenciaDe(Long usuarioId) {
+        Set<LocalDate> dias = diaRepository.findByUsuarioId(usuarioId).stream().map(DiaComDeus::getData).collect(Collectors.toSet());
+        return SequenciaDias.calcular(dias, hoje());
+    }
+
     /** Conta o dia de hoje na sequência quando o usuário conclui o devocional. */
     public JornadaBibliaDTO registrarDevocional() {
         Long usuarioId = tenantService.getUsuarioAtual().getId();

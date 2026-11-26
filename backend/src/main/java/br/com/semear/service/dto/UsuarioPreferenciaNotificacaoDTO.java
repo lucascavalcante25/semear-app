@@ -12,6 +12,7 @@ public class UsuarioPreferenciaNotificacaoDTO implements Serializable {
     private Boolean avisosGeraisAtivo;
     private Boolean departamentosAtivo;
     private Boolean cultosAtivo;
+    private LocalTime devocionalHorario;
     private LocalTime horarioSilenciosoInicio;
     private LocalTime horarioSilenciosoFim;
     private boolean dispositivoRegistrado;
@@ -24,6 +25,8 @@ public class UsuarioPreferenciaNotificacaoDTO implements Serializable {
     public void setEscalasAtivo(Boolean escalasAtivo) { this.escalasAtivo = escalasAtivo; }
     public Boolean getDevocionalAtivo() { return devocionalAtivo; }
     public void setDevocionalAtivo(Boolean devocionalAtivo) { this.devocionalAtivo = devocionalAtivo; }
+    public LocalTime getDevocionalHorario() { return devocionalHorario; }
+    public void setDevocionalHorario(LocalTime devocionalHorario) { this.devocionalHorario = devocionalHorario; }
     public Boolean getAvisosGeraisAtivo() { return avisosGeraisAtivo; }
     public void setAvisosGeraisAtivo(Boolean avisosGeraisAtivo) { this.avisosGeraisAtivo = avisosGeraisAtivo; }
     public Boolean getDepartamentosAtivo() { return departamentosAtivo; }

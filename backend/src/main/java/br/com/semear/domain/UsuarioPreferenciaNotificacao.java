@@ -61,6 +61,10 @@ public class UsuarioPreferenciaNotificacao implements Serializable {
     @Column(name = "cultos_ativo", nullable = false)
     private Boolean cultosAtivo = true;
 
+    /** Horário do lembrete do devocional (fuso America/Sao_Paulo). Nulo = 06:30. */
+    @Column(name = "devocional_horario")
+    private LocalTime devocionalHorario;
+
     @Column(name = "horario_silencioso_inicio")
     private LocalTime horarioSilenciosoInicio;
 
@@ -97,6 +101,9 @@ public class UsuarioPreferenciaNotificacao implements Serializable {
     public void setCultosAtivo(Boolean cultosAtivo) { this.cultosAtivo = cultosAtivo; }
     public LocalTime getHorarioSilenciosoInicio() { return horarioSilenciosoInicio; }
     public void setHorarioSilenciosoInicio(LocalTime horarioSilenciosoInicio) { this.horarioSilenciosoInicio = horarioSilenciosoInicio; }
+    public LocalTime getDevocionalHorario() { return devocionalHorario; }
+    public void setDevocionalHorario(LocalTime devocionalHorario) { this.devocionalHorario = devocionalHorario; }
+
     public LocalTime getHorarioSilenciosoFim() { return horarioSilenciosoFim; }
     public void setHorarioSilenciosoFim(LocalTime horarioSilenciosoFim) { this.horarioSilenciosoFim = horarioSilenciosoFim; }
     public Instant getCriadoEm() { return criadoEm; }

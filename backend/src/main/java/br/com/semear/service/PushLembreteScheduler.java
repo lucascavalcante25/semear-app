@@ -177,35 +177,7 @@ public class PushLembreteScheduler {
         executarLembreteEscalasPeriodo(amanha, amanha, "ESCALA_LEMBRETE_AMANHA", "Escala amanhã");
     }
 
-    /** Devocional — 06:30 (somente quem ativou) */
-    @Scheduled(cron = "0 30 6 * * ?", zone = "America/Sao_Paulo")
-    @Transactional
-    public void lembreteDevocional() {
-        if (!pushProperties.isEnabled()) return;
-        LocalDate hoje = LocalDate.now(ZONE_BR);
-        for (Igreja igreja : igrejaRepository.findAll()) {
-            List<br.com.semear.domain.UsuarioPreferenciaNotificacao> prefs =
-                preferenciaRepository.findByIgrejaIdAndDevocionalAtivoTrueAndPushAtivoTrue(igreja.getId());
-            for (var pref : prefs) {
-                if (pref.getUser() == null) continue;
-                NotificacaoPayloadDTO payload = new NotificacaoPayloadDTO();
-                payload.setIgrejaId(igreja.getId());
-                payload.setTipo("DEVOCIONAL_DIARIO");
-                payload.setEntidadeTipo("DEVOCIONAL");
-                payload.setTitulo("Devocional de hoje");
-                payload.setMensagem("Reserve um momento para a leitura devocional de hoje.");
-                payload.setRotaDestino("/devocionais");
-                payload.setRegistrarDeduplicacao(true);
-                payload.setChaveDeduplicacao(
-                    NotificacaoEnvioService.montarChaveDeduplicacao(
-                        "DEVOCIONAL_DIARIO", "DEVOCIONAL", null, pref.getUser().getId(), hoje
-                    )
-                );
-                notificacaoEnvioService.enviarParaUsuario(pref.getUser().getId(), payload);
-            }
-        }
-        LOG.debug("Job devocional executado para {}", hoje);
-    }
+    // Lembrete do devocional: ver LembreteDevocionalScheduler (horário escolhido por cada membro).
 
     /** Versículo do dia + leitura coletiva — 07:00 BRT. */
     @Scheduled(cron = "0 0 7 * * ?", zone = "America/Sao_Paulo")
