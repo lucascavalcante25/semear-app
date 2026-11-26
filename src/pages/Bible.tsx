@@ -16,7 +16,8 @@ import {
   BookOpen, 
   Search, 
   Star, 
-  Share2, 
+  Share2,
+  Image as ImageIcon,
   ChevronRight,
   BookMarked,
   Highlighter,
@@ -38,6 +39,8 @@ import {
 import { cn } from "@/lib/utils";
 import { requisicaoApi } from "@/modules/api/client";
 import { marcarCapituloNaJornada } from "@/modules/jornada/api";
+import { ModalImagemVersiculo } from "@/components/biblia/ModalImagemVersiculo";
+import { textoParaImagem } from "@/lib/imagem-versiculo";
 import { usarAutenticacao } from "@/contexts/AuthContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import {
@@ -562,6 +565,16 @@ export default function Biblia() {
     await navigator.clipboard.writeText(verseTexts);
   };
 
+  const [imagemAberta, setImagemAberta] = useState(false);
+  const textoSelecaoImagem = useMemo(() => {
+    if (!selectionReference || !chapterData) return "";
+    return textoParaImagem(
+      chapterData.verses.filter(
+        (v) => v.verse >= selectionReference.verseRange.start && v.verse <= selectionReference.verseRange.end,
+      ),
+    );
+  }, [selectionReference, chapterData]);
+
   const handleCompartilharSelecao = async () => {
     if (!selectionReference || !chapterData) {
       return;
@@ -984,6 +997,10 @@ export default function Biblia() {
                               <Share2 className="h-4 w-4 mr-2" />
                               Compartilhar
                             </Button>
+                            <Button variant="outline" size="sm" onClick={() => setImagemAberta(true)}>
+                              <ImageIcon className="h-4 w-4 mr-2" />
+                              Imagem
+                            </Button>
                             <Button
                               variant="outline"
                               size="sm"
@@ -1077,6 +1094,15 @@ export default function Biblia() {
             </Button>
           </div>
         </div>
+        {selectionReference && (
+          <ModalImagemVersiculo
+            aberto={imagemAberta}
+            onAbertoChange={setImagemAberta}
+            texto={textoSelecaoImagem}
+            referencia={resolverRotuloIntervalo(selectionReference)}
+            versao={obterRotuloVersao(selectedVersion, versionsForSelect)}
+          />
+        )}
       </LayoutApp>
     );
   }

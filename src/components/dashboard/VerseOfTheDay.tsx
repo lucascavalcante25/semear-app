@@ -1,4 +1,5 @@
-import { BookOpen, Share2, Star, Quote } from "lucide-react";
+import { BookOpen, Share2, Star, Quote, Image as ImageIcon } from "lucide-react";
+import { ModalImagemVersiculo } from "@/components/biblia/ModalImagemVersiculo";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { obterVersiculoDoDia, type Versiculo } from "@/data/verses";
@@ -24,6 +25,7 @@ export function VersiculoDoDia() {
   const navigate = useNavigate();
   const [verse, setVerse] = useState<Versiculo>(fallbackVerse);
   const [isFavorite, setIsFavorite] = useState(false);
+  const [imagemAberta, setImagemAberta] = useState(false);
 
   useEffect(() => {
     // Mantém o recurso funcionando sem depender de API externa (evita erros/CORS/token).
@@ -139,6 +141,15 @@ export function VersiculoDoDia() {
             >
               <Share2 className="h-4 w-4" />
             </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setImagemAberta(true)}
+              aria-label="Criar imagem do versículo"
+              className="text-muted-foreground hover:text-foreground hover:bg-muted"
+            >
+              <ImageIcon className="h-4 w-4" />
+            </Button>
           </div>
         </div>
 
@@ -159,6 +170,12 @@ export function VersiculoDoDia() {
           </div>
         </div>
       </CardContent>
+      <ModalImagemVersiculo
+        aberto={imagemAberta}
+        onAbertoChange={setImagemAberta}
+        texto={`“${verse.text}”`}
+        referencia={verse.reference}
+      />
     </Card>
   );
 }
