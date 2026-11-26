@@ -51,7 +51,7 @@ const PreCadastro = lazyComReload(() => import("./pages/PreCadastro"));
 const AprovarPreCadastros = lazyComReload(() => import("./pages/AprovarPreCadastros"));
 const AcessoNegado = lazyComReload(() => import("./pages/AccessDenied"));
 const NaoEncontrado = lazyComReload(() => import("./pages/NotFound"));
-const PedidosOracao = lazyComReload(() => import("./pages/PrayerRequests"));
+const Jornada = lazyComReload(() => import("./pages/Jornada"));
 const Sobre = lazyComReload(() => import("./pages/About"));
 const NotificacoesPagina = lazyComReload(() => import("./pages/Notifications"));
 const Departamentos = lazyComReload(() => import("./pages/Departamentos"));
@@ -276,13 +276,15 @@ const App = () => (
                 }
               />
               <Route
-                path="/oracao"
+                path="/jornada"
                 element={
                   <RequerAutenticacao>
-                    <PedidosOracao />
+                    <Jornada />
                   </RequerAutenticacao>
                 }
               />
+              {/* Pedidos de oração saíram do app: links antigos voltam para o início. */}
+              <Route path="/oracao" element={<Navigate to="/" replace />} />
               <Route
                 path="/eventos"
                 element={

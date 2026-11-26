@@ -4,7 +4,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Users,
   UserPlus,
-  Heart,
   Wallet,
   Megaphone,
   FileWarning,
@@ -86,15 +85,6 @@ export function KpisResumo() {
         path: "/visitantes",
       });
     }
-  }
-  if (canAccess(user, "/oracao")) {
-    kpis.push({
-      label: "Pedidos de oração",
-      valor: resumo.pedidosOracaoAbertos,
-      icon: Heart,
-      path: "/oracao",
-      destaque: resumo.pedidosOracaoAbertos > 0,
-    });
   }
   if (canWrite(user, "/aprovar-pre-cadastros") && resumo.preCadastrosPendentes > 0) {
     kpis.push({

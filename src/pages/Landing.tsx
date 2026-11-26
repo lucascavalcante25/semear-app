@@ -39,6 +39,7 @@ import {
   FileArchive,
   Headphones,
   Heart,
+  Trophy,
   Mail,
   ImageIcon,
   Instagram,
@@ -179,10 +180,10 @@ const MODULOS = [
     icon: Church,
   },
   {
-    titulo: "Pedidos de Oração",
+    titulo: "Jornada da Bíblia",
     descricao:
-      "Compartilhe pedidos de oração com a igreja, interceda pelos irmãos e acompanhe respostas de forma organizada.",
-    icon: Heart,
+      "Cada membro marca os capítulos lidos, acompanha quanto da Bíblia já leu, ganha medalhas por livro e mantém a sequência de dias.",
+    icon: Trophy,
   },
   {
     titulo: "Informativos",
@@ -624,7 +625,7 @@ export default function Landing() {
       </section>
 
       {/* Módulos */}
-      {/* Comunicação e oração */}
+      {/* Comunicação e jornada */}
       <section className="scroll-mt-20 border-b bg-muted/20 py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4">
           <div className="mb-10 text-center">
@@ -637,18 +638,18 @@ export default function Landing() {
             <Card className="border-rose-200/60 bg-gradient-to-br from-rose-50/80 to-background dark:from-rose-950/20">
               <CardHeader>
                 <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
-                  <Heart className="h-6 w-6" />
+                  <Trophy className="h-6 w-6" />
                 </div>
-                <CardTitle>Pedidos de Oração</CardTitle>
+                <CardTitle>Jornada da Bíblia</CardTitle>
                 <CardDescription>
-                  Um espaço seguro para compartilhar necessidades, interceder uns pelos outros e registrar
-                  respostas de oração — com moderação configurável pela liderança.
+                  Cada membro acompanha a própria leitura da Bíblia, com metas visíveis que dão vontade de
+                  voltar todos os dias.
                 </CardDescription>
               </CardHeader>
               <CardContent className="text-sm text-muted-foreground space-y-2">
-                <p>• Pedidos públicos ou privados para a equipe pastoral</p>
-                <p>• Intercessão com um toque — a igreja ora junto</p>
-                <p>• Acesso rápido no celular, inclusive com botão flutuante</p>
+                <p>• Capítulos marcados com um toque e percentual da Bíblia lida</p>
+                <p>• Medalha a cada livro concluído</p>
+                <p>• Sequência de dias com 1 dia de folga protegido por semana</p>
               </CardContent>
             </Card>
             <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-background">

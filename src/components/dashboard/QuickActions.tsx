@@ -8,7 +8,7 @@ import {
   Megaphone,
   Wallet,
   LifeBuoy,
-  Heart,
+  Trophy,
   Calendar,
   CalendarDays,
 } from "lucide-react";
@@ -36,7 +36,7 @@ const acoes: Array<{
   { icon: Users, label: "Membros", path: "/membros", variante: "secondary" },
   { icon: UserPlus, label: "Visitantes", path: "/visitantes", variante: "primary" },
   { icon: Megaphone, label: "Comunicados", path: "/comunicados", variante: "secondary" },
-  { icon: Heart, label: "Oração", path: "/oracao", variante: "primary" },
+  { icon: Trophy, label: "Jornada", path: "/jornada", variante: "primary" },
   { icon: Calendar, label: "Eventos", path: "/eventos", variante: "secondary" },
   { icon: CalendarDays, label: "Escalas", path: "/escalas", variante: "primary" },
   { icon: Wallet, label: "Financeiro", path: "/financeiro", variante: "secondary" },

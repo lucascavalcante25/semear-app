@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Jornada da Bíblia: capítulos lidos por usuário (independe da versão) e dias com atividade espiritual. -->
+    <changeSet id="20261126000001-1" author="semear">
+        <createTable tableName="leitura_capitulo">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="usuario_id" type="bigint"><constraints nullable="false"/></column>
+            <column name="igreja_id" type="bigint"><constraints nullable="false"/></column>
+            <column name="livro_id" type="varchar(10)"><constraints nullable="false"/></column>
+            <column name="capitulo" type="int"><constraints nullable="false"/></column>
+            <column name="lido_em" type="${datetimeType}"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="leitura_capitulo" columnNames="usuario_id, livro_id, capitulo"
+            constraintName="ux_leitura_capitulo_usuario_livro_cap"/>
+        <addForeignKeyConstraint baseTableName="leitura_capitulo" baseColumnNames="usuario_id"
+            constraintName="fk_leitura_capitulo_usuario" referencedTableName="jhi_user" referencedColumnNames="id"
+            onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="leitura_capitulo" baseColumnNames="igreja_id"
+            constraintName="fk_leitura_capitulo_igreja" referencedTableName="igreja" referencedColumnNames="id"/>
+        <createIndex tableName="leitura_capitulo" indexName="idx_leitura_capitulo_igreja_lido">
+            <column name="igreja_id"/>
+            <column name="lido_em"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="20261126000001-2" author="semear">
+        <createTable tableName="dia_com_deus">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="usuario_id" type="bigint"><constraints nullable="false"/></column>
+            <column name="data" type="date"><constraints nullable="false"/></column>
+            <column name="origem" type="varchar(20)"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="dia_com_deus" columnNames="usuario_id, data, origem"
+            constraintName="ux_dia_com_deus_usuario_data_origem"/>
+        <addForeignKeyConstraint baseTableName="dia_com_deus" baseColumnNames="usuario_id"
+            constraintName="fk_dia_com_deus_usuario" referencedTableName="jhi_user" referencedColumnNames="id"
+            onDelete="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

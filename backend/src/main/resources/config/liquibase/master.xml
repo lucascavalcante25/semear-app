@@ -137,4 +137,5 @@
     <include file="config/liquibase/changelog/20260814000001_comunicado_banner_db.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261122000001_biblia_capitulo.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261122000002_devocional_quebras_linha.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261126000001_jornada_biblia.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

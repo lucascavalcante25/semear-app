@@ -16,7 +16,7 @@ interface MenuMobileProps {
 export function MenuMobile({ onClose }: MenuMobileProps) {
   const location = useLocation();
   const { user } = usarAutenticacao();
-  const { notificacoes, pedidosOracaoPendentes } = usarNotificacoes();
+  const { notificacoes } = usarNotificacoes();
   const badgeSuporte = notificacoes.filter((n) => n.tipo === "SUPORTE").length;
   const { nomeExibicao, subtituloExibicao, logoUrl } = useIgrejaConfiguracao();
 
@@ -59,11 +59,7 @@ export function MenuMobile({ onClose }: MenuMobileProps) {
                       location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
                     const Icon = item.icon;
                     const badge =
-                      item.path === "/suporte"
-                        ? badgeSuporte
-                        : item.path === "/oracao"
-                          ? pedidosOracaoPendentes
-                          : 0;
+                      item.path === "/suporte" ? badgeSuporte : 0;
 
                     return (
                       <li key={item.path}>

@@ -29,6 +29,9 @@ import tech.jhipster.web.util.ResponseUtil;
  * REST controller for managing {@link br.com.semear.domain.HistoricoLeituraBiblia}.
  */
 @RestController
+// Endpoints genéricos do gerador, sem filtro por usuário/igreja: só o super admin pode usar.
+// A leitura do membro passa por /api/jornada, que sempre opera sobre o próprio usuário.
+@org.springframework.security.access.prepost.PreAuthorize("hasAuthority('ROLE_SUPER_ADMIN')")
 @RequestMapping("/api/historico-leitura-biblias")
 @Transactional
 public class HistoricoLeituraBibliaResource {

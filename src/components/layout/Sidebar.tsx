@@ -11,7 +11,7 @@ import { gruposMenuNavegacao } from "@/components/layout/menu-navegacao";
 export function BarraLateral() {
   const location = useLocation();
   const { user } = usarAutenticacao();
-  const { notificacoes, pedidosOracaoPendentes } = usarNotificacoes();
+  const { notificacoes } = usarNotificacoes();
   const badgeSuporte = notificacoes.filter((n) => n.tipo === "SUPORTE").length;
 
   const filtrarItem = (item: (typeof gruposMenuNavegacao)[0]["items"][0]) => {
@@ -39,11 +39,7 @@ export function BarraLateral() {
                       location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
                     const Icon = item.icon;
                     const badge =
-                      item.path === "/suporte"
-                        ? badgeSuporte
-                        : item.path === "/oracao"
-                          ? pedidosOracaoPendentes
-                          : 0;
+                      item.path === "/suporte" ? badgeSuporte : 0;
 
                     return (
                       <li key={item.path}>

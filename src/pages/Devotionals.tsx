@@ -41,6 +41,7 @@ import { usarAutenticacao } from "@/contexts/AuthContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import { buildBibliaUrl } from "@/lib/versiculo-ref";
 import { livrosBiblia, type LivroBiblia } from "@/data/bible-books";
+import { obterJornada, registrarDevocionalNaJornada } from "@/modules/jornada/api";
 import {
   alternar,
   calcularSequencia,
@@ -120,7 +121,16 @@ function ConteudoDevocional({
   const lido = progresso.lidos.includes(dataIso);
   const salvo = progresso.salvos.includes(chave);
   const amem = progresso.amens.includes(chave);
-  const sequencia = calcularSequencia(progresso.lidos);
+  const [sequenciaServidor, setSequenciaServidor] = useState<number | null>(null);
+  useEffect(() => {
+    const controle = new AbortController();
+    obterJornada(controle.signal)
+      .then((j) => setSequenciaServidor(j.sequencia.atual))
+      .catch(() => setSequenciaServidor(null));
+    return () => controle.abort();
+  }, [user?.id]);
+  // A sequência do servidor soma Bíblia e devocional; sem conexão, usa a do aparelho.
+  const sequencia = sequenciaServidor ?? calcularSequencia(progresso.lidos);
   const semana = ultimosSeteDias(progresso.lidos);
 
   const textoLimpo = normalizarTextoDevocional(conteudo);
@@ -215,7 +225,16 @@ function ConteudoDevocional({
         <Button
           size="lg"
           className={cn("w-full gap-2", lido && "bg-green-600 hover:bg-green-700")}
-          onClick={() => atualizar({ ...progresso, lidos: alternar(progresso.lidos, dataIso) })}
+          onClick={() => {
+            atualizar({ ...progresso, lidos: alternar(progresso.lidos, dataIso) });
+            if (!lido) {
+              registrarDevocionalNaJornada()
+                .then((j) => setSequenciaServidor(j.sequencia.atual))
+                .catch(() => {
+                  /* sem conexão: a sequência local continua valendo */
+                });
+            }
+          }}
         >
           <CheckCircle2 className="h-5 w-5" />
           {lido ? "Leitura concluída" : "Concluir leitura de hoje"}

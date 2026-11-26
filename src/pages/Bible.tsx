@@ -37,6 +37,7 @@ import {
 } from "@/data/bible-books";
 import { cn } from "@/lib/utils";
 import { requisicaoApi } from "@/modules/api/client";
+import { marcarCapituloNaJornada } from "@/modules/jornada/api";
 import { usarAutenticacao } from "@/contexts/AuthContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import {
@@ -435,10 +436,14 @@ export default function Biblia() {
     if (!selectedBook || !selectedChapter) {
       return;
     }
-    setLeiturasCapitulos(
-      alternarLeituraCapitulo(userId, selectedBook, selectedChapter, selectedVersion),
-    );
+    const proximas = alternarLeituraCapitulo(userId, selectedBook, selectedChapter, selectedVersion);
+    setLeiturasCapitulos(proximas);
     setReadingProgress(obterProgressoLeitura(userId));
+    // A jornada (sequência, medalhas, desafios) vive no servidor; o aparelho guarda a cópia local.
+    const lidoAgora = foiCapituloLido(proximas, selectedBook.id, selectedChapter, selectedVersion);
+    marcarCapituloNaJornada(selectedBook.id, selectedChapter, lidoAgora).catch(() => {
+      /* sem conexão: a importação da Jornada envia depois */
+    });
   };
 
   const rolarParaTopo = () => {

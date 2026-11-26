@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { BookMarked, CheckCircle2, ChevronRight, Flame } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { requisicaoApi } from "@/modules/api/client";
+import { EVENTO_JORNADA_ATUALIZADA, obterJornada } from "@/modules/jornada/api";
+import type { JornadaBiblia } from "@/modules/jornada/types";
 import { usarAutenticacao } from "@/contexts/AuthContext";
 import { canAccess } from "@/auth/permissions";
 import { cn } from "@/lib/utils";
@@ -28,6 +30,21 @@ export function DestaqueDevocionalHoje() {
   const podeVer = canAccess(user, "/devocionais");
   const [devocional, setDevocional] = useState<DevocionalHoje | null>(null);
   const [progresso, setProgresso] = useState(() => lerProgresso(user?.id));
+  const [sequenciaServidor, setSequenciaServidor] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!podeVer) return;
+    const controle = new AbortController();
+    obterJornada(controle.signal)
+      .then((j) => setSequenciaServidor(j.sequencia.atual))
+      .catch(() => setSequenciaServidor(null));
+    const ouvir = (e: Event) => setSequenciaServidor((e as CustomEvent<JornadaBiblia>).detail.sequencia.atual);
+    window.addEventListener(EVENTO_JORNADA_ATUALIZADA, ouvir);
+    return () => {
+      controle.abort();
+      window.removeEventListener(EVENTO_JORNADA_ATUALIZADA, ouvir);
+    };
+  }, [podeVer, user?.id]);
 
   useEffect(() => {
     if (!podeVer) return;
@@ -52,7 +69,7 @@ export function DestaqueDevocionalHoje() {
   if (!podeVer || !devocional) return null;
 
   const lidoHoje = progresso.lidos.includes(devocional.dataPublicacao || dataIsoLocal());
-  const sequencia = calcularSequencia(progresso.lidos);
+  const sequencia = sequenciaServidor ?? calcularSequencia(progresso.lidos);
   const paragrafos = paragrafosDevocional(devocional.conteudo);
   const resumo = paragrafos[0] ?? "";
   const minutos = minutosDeLeitura(paragrafos.join(" "));

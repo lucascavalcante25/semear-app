@@ -21,6 +21,7 @@ import {
   Cake,
   Bell,
   UserCheck,
+  Trophy,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usarAutenticacao } from "@/contexts/AuthContext";
@@ -113,12 +114,12 @@ export default function Mais() {
           </h2>
           <Card>
             <CardContent className="p-0">
-              {canShow("/oracao") && (
+              {canShow("/jornada") && (
                 <MenuItem
-                  icon={Heart}
-                  label="Pedidos de Oração"
-                  description="Compartilhe e interceda"
-                  path="/oracao"
+                  icon={Trophy}
+                  label="Minha jornada"
+                  description="Capítulos lidos, medalhas e sequência"
+                  path="/jornada"
                 />
               )}
             </CardContent>

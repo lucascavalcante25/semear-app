@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Pencil, Plus, Shield, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { MODULES, MODULE_LABELS, type ModuleKey } from "@/auth/permissions";
+import { MODULOS_DESATIVADOS, MODULOS_VISIVEIS, MODULE_LABELS, type ModuleKey } from "@/auth/permissions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -68,9 +68,10 @@ function definirNivelModulo(cargo: IgrejaCargo, modulo: ModuleKey, nivel: NivelO
 }
 
 function resumoPermissoes(cargo: IgrejaCargo): string {
-  const write = cargo.modulos.filter((m) => m.nivel === "WRITE").length;
-  const read = cargo.modulos.filter((m) => m.nivel === "READ").length;
-  if (write === MODULES.length) return "Acesso total";
+  const visiveis = cargo.modulos.filter((m) => !MODULOS_DESATIVADOS.has(m.modulo));
+  const write = visiveis.filter((m) => m.nivel === "WRITE").length;
+  const read = visiveis.filter((m) => m.nivel === "READ").length;
+  if (write === MODULOS_VISIVEIS.length) return "Acesso total";
   if (write === 0 && read === 0) return "Sem módulos";
   const partes: string[] = [];
   if (write > 0) partes.push(`${write} editar`);
@@ -258,7 +259,7 @@ export function CargosPermissoesPanel({ somenteLeitura = false }: Props) {
             <div className="space-y-2">
               <Label>Permissões por módulo</Label>
               <div className="rounded-md border divide-y max-h-64 overflow-y-auto">
-                {MODULES.map((mod) => (
+                {MODULOS_VISIVEIS.map((mod) => (
                   <div key={mod} className="flex items-center justify-between gap-2 px-3 py-2">
                     <span className="text-sm">{MODULE_LABELS[mod]}</span>
                     <Select

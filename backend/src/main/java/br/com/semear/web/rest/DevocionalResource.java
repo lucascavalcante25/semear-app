@@ -119,7 +119,7 @@ public class DevocionalResource {
             moduleAccessService.assertModuleAccess("devocionais", NivelAcessoModulo.READ);
         }
         log.debug("REST request to get Devocional do dia");
-        LocalDate hoje = LocalDate.now();
+        LocalDate hoje = LocalDate.now(br.com.semear.service.JornadaBibliaService.FUSO);
         return devocionalService.findHoje(hoje)
             .map(ResponseEntity::ok)
             .orElse(ResponseEntity.noContent().build());

@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LayoutApp } from "@/components/layout";
@@ -28,6 +29,7 @@ import {
   MODULE_LABELS,
   permissionsToModules,
   ROLE_ALLOWED_MODULES,
+  MODULOS_DESATIVADOS,
   ROLE_LABELS,
   type ModuleKey,
   type Role,
@@ -274,7 +276,7 @@ export default function AprovarPreCadastros() {
                 <div className="space-y-2">
                   <Label>Módulos de acesso</Label>
                   <div className="grid gap-2 sm:grid-cols-2">
-                    {(ROLE_ALLOWED_MODULES[perfilSelecionado] ?? []).map((mod) => {
+                    {(ROLE_ALLOWED_MODULES[perfilSelecionado] ?? []).filter((mod) => !MODULOS_DESATIVADOS.has(mod)).map((mod) => {
                       const checked = modulesSelecionados.includes(mod);
                       return (
                         <label

@@ -39,6 +39,12 @@ export const MODULES = [
   "configuracoes",
 ] as const;
 
+/** Módulos que existem nas permissões gravadas, mas não aparecem mais no app (ex.: pedidos de oração, removidos). */
+export const MODULOS_DESATIVADOS: ReadonlySet<string> = new Set(["oracao"]);
+
+/** Módulos exibidos nas telas de cargos e aprovação. */
+export const MODULOS_VISIVEIS = MODULES.filter((m) => !MODULOS_DESATIVADOS.has(m));
+
 export type ModuleKey = (typeof MODULES)[number];
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -80,7 +86,7 @@ export const ROUTE_TO_MODULE: Record<string, ModuleKey> = {
   "/aprovar-pre-cadastros": "aprovar-pre-cadastros",
   "/configuracoes": "configuracoes",
   "/configuracoes-igreja": "configuracoes",
-  "/oracao": "oracao",
+  "/jornada": "biblia",
   "/informativos": "comunicados",
   "/notificacoes": "dashboard",
   "/departamentos": "departamentos",

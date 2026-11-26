@@ -21,7 +21,7 @@ describe("permissions — matriz por perfil", () => {
     expect(hasModuleAccess(membro, "eventos", "READ")).toBe(true);
     expect(hasModuleAccess(membro, "visitantes", "READ")).toBe(false);
     expect(hasModuleAccess(membro, "financeiro", "READ")).toBe(false);
-    expect(canAccess(membro, "/oracao")).toBe(true);
+    expect(canAccess(membro, "/jornada")).toBe(true);
     expect(canAccess(membro, "/visitantes")).toBe(false);
     expect(canAccess(membro, "/aniversariantes")).toBe(false);
   });
