@@ -94,6 +94,14 @@ public class WebConfigurer implements ServletContextInitializer {
                 LOG.warn("SEMEAR_CORS_ORIGINS vazio; usando fallback {}", ORIGIN_APP);
             }
         }
+        // "*" com credenciais liberaria qualquer site a chamar a API com o login do usuário
+        // (e o Spring recusa a combinação). Nesse caso o "*" é ignorado.
+        if (Boolean.TRUE.equals(config.getAllowCredentials()) && config.getAllowedOrigins() != null && config.getAllowedOrigins().contains("*")) {
+            LOG.warn("CORS: allowed-origins '*' ignorado porque allow-credentials=true; liste os domínios explicitamente");
+            List<String> semCuringa = new ArrayList<>(config.getAllowedOrigins());
+            semCuringa.removeIf("*"::equals);
+            config.setAllowedOrigins(semCuringa.isEmpty() ? null : semCuringa);
+        }
         return config;
     }
 
