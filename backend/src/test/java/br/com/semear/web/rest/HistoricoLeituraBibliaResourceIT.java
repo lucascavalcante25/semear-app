@@ -41,7 +41,8 @@ import org.springframework.transaction.annotation.Transactional;
 @IntegrationTest
 @ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
-@WithMockUser
+// Endpoint restrito ao super admin (sem filtro por usuário/igreja).
+@WithMockUser(authorities = "ROLE_SUPER_ADMIN")
 class HistoricoLeituraBibliaResourceIT {
 
     private static final String DEFAULT_LIVRO_ID = "AAAAAAAAAA";

@@ -42,7 +42,8 @@ import org.springframework.transaction.annotation.Transactional;
 @IntegrationTest
 @ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
-@WithMockUser
+// Endpoint restrito ao super admin (sem filtro por usuário/igreja).
+@WithMockUser(authorities = "ROLE_SUPER_ADMIN")
 class ProgressoLeituraUsuarioResourceIT {
 
     private static final LocalDate DEFAULT_DATA = LocalDate.ofEpochDay(0L);
