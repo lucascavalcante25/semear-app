@@ -22,6 +22,7 @@ import {
   Bell,
   UserCheck,
   Trophy,
+  Flag,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usarAutenticacao } from "@/contexts/AuthContext";
@@ -120,6 +121,14 @@ export default function Mais() {
                   label="Minha jornada"
                   description="Capítulos lidos, medalhas e sequência"
                   path="/jornada"
+                />
+              )}
+              {canShow("/desafios") && (
+                <MenuItem
+                  icon={Flag}
+                  label="Desafios da igreja"
+                  description="Leia junto com a sua igreja"
+                  path="/desafios"
                 />
               )}
             </CardContent>

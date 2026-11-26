@@ -10,6 +10,7 @@ import {
   Wallet,
   Settings,
   Trophy,
+  Flag,
   UserCheck,
   Church,
   LifeBuoy,
@@ -42,6 +43,7 @@ export const gruposMenuNavegacao: GrupoMenuNavegacao[] = [
       { icon: Church, label: "Culto", path: "/cultos" },
       { icon: BookMarked, label: "Devocionais", path: "/devocionais" },
       { icon: Trophy, label: "Minha jornada", path: "/jornada" },
+      { icon: Flag, label: "Desafios", path: "/desafios" },
     ],
   },
   {

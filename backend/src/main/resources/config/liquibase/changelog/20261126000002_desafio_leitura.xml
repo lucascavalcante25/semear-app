@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Desafios de leitura criados pela liderança da igreja. -->
+    <changeSet id="20261126000002-1" author="semear">
+        <createTable tableName="desafio_leitura">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="igreja_id" type="bigint"><constraints nullable="false"/></column>
+            <column name="titulo" type="varchar(120)"><constraints nullable="false"/></column>
+            <column name="descricao" type="varchar(500)"/>
+            <column name="livros" type="varchar(400)"><constraints nullable="false"/></column>
+            <column name="data_inicio" type="date"><constraints nullable="false"/></column>
+            <column name="data_fim" type="date"><constraints nullable="false"/></column>
+            <column name="ativo" type="boolean" defaultValueBoolean="true"><constraints nullable="false"/></column>
+            <column name="criado_por_id" type="bigint"/>
+            <column name="criado_em" type="${datetimeType}"><constraints nullable="false"/></column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="desafio_leitura" baseColumnNames="igreja_id"
+            constraintName="fk_desafio_leitura_igreja" referencedTableName="igreja" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="desafio_leitura" baseColumnNames="criado_por_id"
+            constraintName="fk_desafio_leitura_criado_por" referencedTableName="jhi_user" referencedColumnNames="id"
+            onDelete="SET NULL"/>
+        <createIndex tableName="desafio_leitura" indexName="idx_desafio_leitura_igreja">
+            <column name="igreja_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="20261126000002-2" author="semear">
+        <createTable tableName="desafio_participante">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="desafio_id" type="bigint"><constraints nullable="false"/></column>
+            <column name="usuario_id" type="bigint"><constraints nullable="false"/></column>
+            <column name="entrou_em" type="${datetimeType}"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="desafio_participante" columnNames="desafio_id, usuario_id"
+            constraintName="ux_desafio_participante"/>
+        <addForeignKeyConstraint baseTableName="desafio_participante" baseColumnNames="desafio_id"
+            constraintName="fk_desafio_participante_desafio" referencedTableName="desafio_leitura"
+            referencedColumnNames="id" onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="desafio_participante" baseColumnNames="usuario_id"
+            constraintName="fk_desafio_participante_usuario" referencedTableName="jhi_user"
+            referencedColumnNames="id" onDelete="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

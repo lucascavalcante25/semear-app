@@ -5,6 +5,7 @@ import {
   hasModuleAccess,
   usuarioEhSuperAdmin,
   getDefaultPermissionsForRole,
+  podeGerenciarDesafios,
   type UserAccess,
 } from "@/auth/permissions";
 
@@ -22,6 +23,11 @@ describe("permissions — matriz por perfil", () => {
     expect(hasModuleAccess(membro, "visitantes", "READ")).toBe(false);
     expect(hasModuleAccess(membro, "financeiro", "READ")).toBe(false);
     expect(canAccess(membro, "/jornada")).toBe(true);
+    expect(canAccess(membro, "/desafios")).toBe(true);
+    expect(podeGerenciarDesafios(membro)).toBe(false);
+    expect(podeGerenciarDesafios(user("lider"))).toBe(true);
+    expect(podeGerenciarDesafios(user("pastor"))).toBe(true);
+    expect(podeGerenciarDesafios(user("tesouraria"))).toBe(false);
     expect(canAccess(membro, "/visitantes")).toBe(false);
     expect(canAccess(membro, "/aniversariantes")).toBe(false);
   });

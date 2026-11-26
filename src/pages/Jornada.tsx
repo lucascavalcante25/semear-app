@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Award, BookOpen, ChevronRight, Flame, Loader2, ShieldCheck, Trophy } from "lucide-react";
+import { Award, BookOpen, ChevronRight, Flag, Flame, Loader2, ShieldCheck, Trophy } from "lucide-react";
 import { LayoutApp } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -170,10 +170,13 @@ export default function PaginaJornada() {
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-deep-blue text-deep-blue-foreground">
             <Trophy className="h-6 w-6" />
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <h1 className="text-xl font-bold">Minha jornada na Bíblia</h1>
             <p className="text-sm text-muted-foreground">Cada capítulo lido conta. Um passo por dia.</p>
           </div>
+          <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate("/desafios")}>
+            <Flag className="h-4 w-4" /> Desafios
+          </Button>
         </div>
 
         {/* Progresso geral */}

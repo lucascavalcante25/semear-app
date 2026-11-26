@@ -87,6 +87,7 @@ export const ROUTE_TO_MODULE: Record<string, ModuleKey> = {
   "/configuracoes": "configuracoes",
   "/configuracoes-igreja": "configuracoes",
   "/jornada": "biblia",
+  "/desafios": "biblia",
   "/informativos": "comunicados",
   "/notificacoes": "dashboard",
   "/departamentos": "departamentos",
@@ -514,3 +515,11 @@ export const modulesToKeys = (raw: string[]): ModuleKey[] =>
       return MODULES.includes(key as ModuleKey) ? (key as ModuleKey) : null;
     })
     .filter((k): k is ModuleKey => k != null);
+
+/** Quem pode criar e encerrar desafios de leitura (espelha o @RolesAllowed do backend). */
+export const podeGerenciarDesafios = (user: UserAccess | null | undefined): boolean => {
+  if (!user) return false;
+  if (usuarioEhSuperAdmin(user)) return true;
+  const roles: Role[] = ["admin", "admin_igreja", "pastor", "copastor", "lider"];
+  return roles.includes(user.role);
+};

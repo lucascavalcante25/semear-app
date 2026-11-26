@@ -52,6 +52,7 @@ const AprovarPreCadastros = lazyComReload(() => import("./pages/AprovarPreCadast
 const AcessoNegado = lazyComReload(() => import("./pages/AccessDenied"));
 const NaoEncontrado = lazyComReload(() => import("./pages/NotFound"));
 const Jornada = lazyComReload(() => import("./pages/Jornada"));
+const Desafios = lazyComReload(() => import("./pages/Desafios"));
 const Sobre = lazyComReload(() => import("./pages/About"));
 const NotificacoesPagina = lazyComReload(() => import("./pages/Notifications"));
 const Departamentos = lazyComReload(() => import("./pages/Departamentos"));
@@ -280,6 +281,14 @@ const App = () => (
                 element={
                   <RequerAutenticacao>
                     <Jornada />
+                  </RequerAutenticacao>
+                }
+              />
+              <Route
+                path="/desafios"
+                element={
+                  <RequerAutenticacao>
+                    <Desafios />
                   </RequerAutenticacao>
                 }
               />
