@@ -12,6 +12,7 @@ import {
   Trophy,
   Flag,
   HandCoins,
+  IdCard,
   UserCheck,
   Church,
   LifeBuoy,
@@ -46,6 +47,7 @@ export const gruposMenuNavegacao: GrupoMenuNavegacao[] = [
       { icon: Trophy, label: "Minha jornada", path: "/jornada" },
       { icon: Flag, label: "Desafios", path: "/desafios" },
       { icon: HandCoins, label: "Ofertar", path: "/ofertar" },
+      { icon: IdCard, label: "Carteirinha", path: "/carteirinha" },
     ],
   },
   {

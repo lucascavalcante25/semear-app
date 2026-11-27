@@ -19,6 +19,7 @@ import { RequerSuperAdmin } from "@/components/auth/RequireSuperAdmin";
 import { RastreadorAnalytics } from "@/components/analytics/RastreadorAnalytics";
 import { MetaVerificacaoGoogle } from "@/components/seo/MetaVerificacaoGoogle";
 import { lazyComReload } from "@/lib/lazy-com-reload";
+import { LayoutPersistente } from "@/components/layout/AppLayout";
 
 const DashboardSuperAdmin = lazyComReload(() => import("./pages/super-admin/Dashboard"));
 const IgrejasSuperAdmin = lazyComReload(() => import("./pages/super-admin/Igrejas"));
@@ -188,14 +189,209 @@ const App = () => (
                   </RequerSuperAdmin>
                 }
               />
-              <Route
-                path="/configuracoes-igreja"
-                element={
-                  <RequerAutenticacao>
-                    <ConfiguracoesIgreja />
-                  </RequerAutenticacao>
-                }
-              />
+              {/* Páginas da igreja: menu, topo e modais ficam montados; só o conteúdo troca. */}
+              <Route element={<LayoutPersistente />}>
+                <Route
+                  path="/configuracoes-igreja"
+                  element={
+                    <RequerAutenticacao>
+                      <ConfiguracoesIgreja />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/"
+                  element={
+                    <RequerAutenticacao>
+                      <Inicio />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/biblia"
+                  element={
+                    <RequerAutenticacao>
+                      <Biblia />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/membros"
+                  element={
+                    <RequerAutenticacao>
+                      <Membros />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/aniversariantes"
+                  element={
+                    <RequerAutenticacao>
+                      <AniversariantesPagina />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/louvores"
+                  element={
+                    <RequerAutenticacao>
+                      <Louvores />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/financeiro"
+                  element={
+                    <RequerAutenticacao>
+                      <Financeiro />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/visitantes"
+                  element={
+                    <RequerAutenticacao>
+                      <Visitantes />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/comunicados"
+                  element={
+                    <RequerAutenticacao>
+                      <Comunicados />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/devocionais"
+                  element={
+                    <RequerAutenticacao>
+                      <Devocionais />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/jornada"
+                  element={
+                    <RequerAutenticacao>
+                      <Jornada />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/desafios"
+                  element={
+                    <RequerAutenticacao>
+                      <Desafios />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/ofertar"
+                  element={
+                    <RequerAutenticacao>
+                      <Ofertar />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/carteirinha"
+                  element={
+                    <RequerAutenticacao>
+                      <Carteirinha />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/eventos"
+                  element={
+                    <RequerAutenticacao>
+                      <Eventos />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/escalas"
+                  element={
+                    <RequerAutenticacao>
+                      <Escalas />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/cultos"
+                  element={
+                    <RequerAutenticacao>
+                      <Cultos />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/departamentos"
+                  element={
+                    <RequerAutenticacao>
+                      <Departamentos />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/notificacoes"
+                  element={
+                    <RequerAutenticacao>
+                      <NotificacoesPagina />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/sobre"
+                  element={
+                    <RequerAutenticacao>
+                      <Sobre />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/mais"
+                  element={
+                    <RequerAutenticacao>
+                      <Mais />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/configuracoes"
+                  element={
+                    <RequerAutenticacao>
+                      <Configuracoes />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/aprovar-pre-cadastros"
+                  element={
+                    <RequerAutenticacao>
+                      <AprovarPreCadastros />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/suporte"
+                  element={
+                    <RequerAutenticacao>
+                      <Suporte />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/suporte/:id"
+                  element={
+                    <RequerAutenticacao>
+                      <Suporte />
+                    </RequerAutenticacao>
+                  }
+                />
+              </Route>
               <Route
                 path="/acesso-negado"
                 element={
@@ -204,202 +400,10 @@ const App = () => (
                   </RequerAutenticacao>
                 }
               />
-              <Route
-                path="/"
-                element={
-                  <RequerAutenticacao>
-                    <Inicio />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/biblia"
-                element={
-                  <RequerAutenticacao>
-                    <Biblia />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/membros"
-                element={
-                  <RequerAutenticacao>
-                    <Membros />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/aniversariantes"
-                element={
-                  <RequerAutenticacao>
-                    <AniversariantesPagina />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/louvores"
-                element={
-                  <RequerAutenticacao>
-                    <Louvores />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/financeiro"
-                element={
-                  <RequerAutenticacao>
-                    <Financeiro />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/visitantes"
-                element={
-                  <RequerAutenticacao>
-                    <Visitantes />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/comunicados"
-                element={
-                  <RequerAutenticacao>
-                    <Comunicados />
-                  </RequerAutenticacao>
-                }
-              />
               <Route path="/avisos" element={<Navigate to="/comunicados" replace />} />
               <Route path="/informativos" element={<Navigate to="/comunicados" replace />} />
-              <Route
-                path="/devocionais"
-                element={
-                  <RequerAutenticacao>
-                    <Devocionais />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/jornada"
-                element={
-                  <RequerAutenticacao>
-                    <Jornada />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/desafios"
-                element={
-                  <RequerAutenticacao>
-                    <Desafios />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/ofertar"
-                element={
-                  <RequerAutenticacao>
-                    <Ofertar />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/carteirinha"
-                element={
-                  <RequerAutenticacao>
-                    <Carteirinha />
-                  </RequerAutenticacao>
-                }
-              />
               {/* Pedidos de oração saíram do app: links antigos voltam para o início. */}
               <Route path="/oracao" element={<Navigate to="/" replace />} />
-              <Route
-                path="/eventos"
-                element={
-                  <RequerAutenticacao>
-                    <Eventos />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/escalas"
-                element={
-                  <RequerAutenticacao>
-                    <Escalas />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/cultos"
-                element={
-                  <RequerAutenticacao>
-                    <Cultos />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/departamentos"
-                element={
-                  <RequerAutenticacao>
-                    <Departamentos />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/notificacoes"
-                element={
-                  <RequerAutenticacao>
-                    <NotificacoesPagina />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/sobre"
-                element={
-                  <RequerAutenticacao>
-                    <Sobre />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/mais"
-                element={
-                  <RequerAutenticacao>
-                    <Mais />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/configuracoes"
-                element={
-                  <RequerAutenticacao>
-                    <Configuracoes />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/aprovar-pre-cadastros"
-                element={
-                  <RequerAutenticacao>
-                    <AprovarPreCadastros />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/suporte"
-                element={
-                  <RequerAutenticacao>
-                    <Suporte />
-                  </RequerAutenticacao>
-                }
-              />
-              <Route
-                path="/suporte/:id"
-                element={
-                  <RequerAutenticacao>
-                    <Suporte />
-                  </RequerAutenticacao>
-                }
-              />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NaoEncontrado />} />
             </Routes>

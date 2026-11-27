@@ -1,4 +1,4 @@
-import { Bell, Menu, LogOut, User, Moon, Sun } from "lucide-react";
+import { Bell, Menu, LogOut, User, Moon, Sun, IdCard } from "lucide-react";
 import { PixOfertaCompacto } from "@/components/pix/PixOferta";
 import { PainelSininhoNotificacoes } from "@/components/notificacoes/PainelSininhoNotificacoes";
 import { usePushLembretePendente } from "@/hooks/use-push-lembrete-pendente";
@@ -173,6 +173,10 @@ export function Cabecalho() {
                 }
               >
                 Minha conta
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigate("/carteirinha")}>
+                <IdCard className="mr-2 h-4 w-4" />
+                Minha carteirinha
               </DropdownMenuItem>
               <DropdownMenuItem onClick={toggleTheme}>
                 {theme === "dark" ? (
