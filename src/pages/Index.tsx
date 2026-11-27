@@ -13,8 +13,6 @@ import {
   DestaqueProximoEvento,
   DestaqueDevocionalHoje,
   DestaqueDesafio,
-  ComoEstouHoje,
-  CuidadoPastoral,
 } from "@/components/dashboard";
 import { BannerInformativoDashboard } from "@/components/dashboard/BannerInformativoDashboard";
 import { AlertasSecretariaEscalas } from "@/components/escalas/AlertasSecretariaEscalas";
@@ -77,13 +75,9 @@ const Inicio = () => {
 
         <BannerInformativoDashboard />
 
-        <CuidadoPastoral />
-
         <DestaqueDevocionalHoje />
 
         <DestaqueDesafio />
-
-        <ComoEstouHoje />
 
         <DestaqueProximoCulto />
 
