@@ -1,4 +1,4 @@
-import { agruparEstrofes, colorirAcordesNaLinha, segmentarLinhaCifra } from "@/lib/cifra-linhas";
+import { agruparEstrofesCifra, colorirAcordesNaLinha, segmentarLinhaCifra } from "@/lib/cifra-linhas";
 import { cn } from "@/lib/utils";
 
 export const COR_ACORDE_CIFRA = "#ff7e21";
@@ -31,7 +31,7 @@ function LinhaCifra({ linha }: { linha: string }) {
 }
 
 export function CifraEstiloCifraClub({ linhas, tamanhoFonte, duasColunas }: Props) {
-  const estrofes = agruparEstrofes(linhas);
+  const estrofes = agruparEstrofesCifra(linhas);
 
   return (
     <div
@@ -42,7 +42,7 @@ export function CifraEstiloCifraClub({ linhas, tamanhoFonte, duasColunas }: Prop
       style={{ fontSize: `${tamanhoFonte}px`, tabSize: 4, lineHeight: 1.65 }}
     >
       {estrofes.map((estrofe, ei) => (
-        <div key={ei} className="mb-[1.4em] break-inside-avoid">
+        <div key={ei} className="mb-[1.1em] break-inside-avoid">
           <pre className="m-0 overflow-visible whitespace-pre font-mono leading-[inherit]">
             {estrofe.map((linha, li) => (
               <span key={li}>

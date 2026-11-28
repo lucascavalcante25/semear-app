@@ -80,6 +80,49 @@ export function agruparEstrofesLetra(linhas: string[]): string[][] {
   return estrofes;
 }
 
+/**
+ * Estrofes da cifra para exibição.
+ *
+ * Muita cifra colada de site vem com uma linha em branco depois de TODA linha. Tratando cada
+ * branco como fim de estrofe, a linha de acordes ficava longe do verso que ela acompanha.
+ * Regras:
+ *  - texto em "espaço duplo": brancos simples são ignorados; separam estrofes os brancos
+ *    duplos e os marcadores de seção ([Refrão], [Ponte]...);
+ *  - em qualquer caso, a linha de acordes nunca se separa do verso logo abaixo dela.
+ */
+export function agruparEstrofesCifra(linhas: string[]): string[][] {
+  const naoVazias = linhas.map((l, i) => ({ l, i })).filter((x) => x.l.trim() !== "");
+  let transicoes = 0;
+  let comUmBranco = 0;
+  for (let k = 1; k < naoVazias.length; k++) {
+    transicoes += 1;
+    if (naoVazias[k].i - naoVazias[k - 1].i === 2) comUmBranco += 1;
+  }
+  const espacoDuplo = transicoes >= 4 && comUmBranco / transicoes >= 0.6;
+
+  const estrofes: string[][] = [];
+  let atual: string[] = [];
+  let brancos = 0;
+  const fechar = () => {
+    if (atual.length > 0) estrofes.push(atual);
+    atual = [];
+  };
+  for (const linha of linhas) {
+    if (linha.trim() === "") {
+      brancos += 1;
+      continue;
+    }
+    const anterior = atual[atual.length - 1];
+    const acordeEsperandoVerso = anterior !== undefined && ehLinhaDeAcordes(anterior) && !ehLinhaDeAcordes(linha) && !ehMarcadorSecao(linha);
+    const separar = ehMarcadorSecao(linha) || (brancos > 0 && !acordeEsperandoVerso && (!espacoDuplo || brancos >= 2));
+    if (separar) fechar();
+    brancos = 0;
+    atual.push(linha);
+  }
+  fechar();
+  return estrofes;
+}
+
 /** Linhas típicas de tablatura (E|, B|, etc.) ou marcadores "Parte N de M". */
 export function ehLinhaTablatura(linha: string): boolean {
   const texto = linha.trim();

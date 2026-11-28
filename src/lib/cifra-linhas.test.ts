@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
+import { agruparEstrofesCifra,
   agruparEstrofes,
   agruparEstrofesLetra,
   colorirAcordesNaLinha,
@@ -230,5 +230,53 @@ describe("cifra-linhas — estrofes da letra", () => {
     expect(limpo).toContain("G\nPara que nasci?");
     expect(limpo).toContain("Bm7\nSe não for pra Te servir");
     expect(limpo).toContain("A2\nPor que estou aqui?");
+  });
+});
+
+describe("cifra-linhas — estrofes da cifra", () => {
+  it("cifra colada em espaço duplo: acorde fica colado no verso", () => {
+    const linhas = [
+      "[Primeira Parte]",
+      "",
+      "       A                         D/A",
+      "",
+      "Quem é este que faz o mar se acalmar",
+      "",
+      "            Bm7                C#m7(13)",
+      "",
+      "E a tempestade obedece a sua voz?",
+      "",
+      "",
+      "[Pré-Refrão]",
+      "",
+      "      Bm7             C#m7",
+      "",
+      "O seu nome é Jesus, o filho de Deus",
+    ];
+    expect(agruparEstrofesCifra(linhas)).toEqual([
+      [
+        "[Primeira Parte]",
+        "       A                         D/A",
+        "Quem é este que faz o mar se acalmar",
+        "            Bm7                C#m7(13)",
+        "E a tempestade obedece a sua voz?",
+      ],
+      ["[Pré-Refrão]", "      Bm7             C#m7", "O seu nome é Jesus, o filho de Deus"],
+    ]);
+  });
+
+  it("cifra normal: linha em branco continua separando estrofes", () => {
+    const linhas = ["A  D", "Verso um", "E  A", "Verso dois", "", "Bm  G", "Verso três", "A  E", "Verso quatro"];
+    expect(agruparEstrofesCifra(linhas)).toEqual([
+      ["A  D", "Verso um", "E  A", "Verso dois"],
+      ["Bm  G", "Verso três", "A  E", "Verso quatro"],
+    ]);
+  });
+
+  it("acorde nunca se separa do verso, mesmo com um branco no meio", () => {
+    expect(agruparEstrofesCifra(["G   D", "", "Letra aqui", "", "Outra estrofe"])).toEqual([
+      ["G   D", "Letra aqui"],
+      ["Outra estrofe"],
+    ]);
   });
 });
