@@ -88,18 +88,19 @@ class AccountResourceIT {
     @Test
     @WithMockUser(TEST_USER_LOGIN)
     void testGetExistingAccount() throws Exception {
-        Set<String> authorities = new HashSet<>();
-        authorities.add(AuthoritiesConstants.ADMIN);
-
-        AdminUserDTO user = new AdminUserDTO();
+        // Criado direto no repositório: o UserService.createUser exige um usuário logado
+        // já existente (resolve a igreja pelo tenant), o que não vale para este cenário.
+        User user = new User();
         user.setLogin(TEST_USER_LOGIN);
+        user.setPassword(RandomStringUtils.insecure().nextAlphanumeric(60));
+        user.setActivated(true);
         user.setFirstName("john");
         user.setLastName("doe");
         user.setEmail("john.doe@jhipster.com");
         user.setImageUrl("http://placehold.it/50x50");
         user.setLangKey("en");
-        user.setAuthorities(authorities);
-        userService.createUser(user);
+        authorityRepository.findById(AuthoritiesConstants.ADMIN).ifPresent(a -> user.getAuthorities().add(a));
+        userRepository.saveAndFlush(user);
 
         restAccountMockMvc
             .perform(get("/api/account").accept(MediaType.APPLICATION_JSON))
@@ -415,8 +416,9 @@ class AccountResourceIT {
             .andExpect(status().isOk());
 
         User updatedUser = userRepository.findOneWithAuthoritiesByLogin(user.getLogin()).orElse(null);
-        assertThat(updatedUser.getFirstName()).isEqualTo(userDTO.getFirstName());
-        assertThat(updatedUser.getLastName()).isEqualTo(userDTO.getLastName());
+        // Nomes são gravados com a primeira letra maiúscula (NomePessoaUtils).
+        assertThat(updatedUser.getFirstName()).isEqualTo("Firstname");
+        assertThat(updatedUser.getLastName()).isEqualTo("Lastname");
         assertThat(updatedUser.getEmail()).isEqualTo(userDTO.getEmail());
         assertThat(updatedUser.getLangKey()).isEqualTo(userDTO.getLangKey());
         assertThat(updatedUser.getPassword()).isEqualTo(user.getPassword());

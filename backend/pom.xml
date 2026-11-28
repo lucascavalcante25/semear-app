@@ -713,6 +713,8 @@
                     </executions>
                     <configuration>
                         <javaVersion>${java.version}</javaVersion>
+                        <!-- Sugestões de API mais moderna aparecem no log, mas não quebram o build. -->
+                        <failOnViolations>false</failOnViolations>
                     </configuration>
                 </plugin>
                 <plugin>

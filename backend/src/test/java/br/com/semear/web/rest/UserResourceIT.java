@@ -45,11 +45,12 @@ class UserResourceIT {
     private static final String DEFAULT_EMAIL = "johndoe@localhost";
     private static final String UPDATED_EMAIL = "jhipster@localhost";
 
-    private static final String DEFAULT_FIRSTNAME = "john";
-    private static final String UPDATED_FIRSTNAME = "jhipsterFirstName";
+    // Nomes já no formato gravado pelo sistema (NomePessoaUtils: inicial maiúscula).
+    private static final String DEFAULT_FIRSTNAME = "John";
+    private static final String UPDATED_FIRSTNAME = "Jhipsterfirstname";
 
-    private static final String DEFAULT_LASTNAME = "doe";
-    private static final String UPDATED_LASTNAME = "jhipsterLastName";
+    private static final String DEFAULT_LASTNAME = "Doe";
+    private static final String UPDATED_LASTNAME = "Jhipsterlastname";
 
     private static final String DEFAULT_IMAGEURL = "http://placehold.it/50x50";
     private static final String UPDATED_IMAGEURL = "http://placehold.it/40x40";
@@ -109,6 +110,11 @@ class UserResourceIT {
     /**
      * Setups the database with one user.
      */
+    /** Igreja do usuário simulado pelo @WithMockUser (login "user" do Liquibase). */
+    static br.com.semear.domain.Igreja igrejaDoUsuarioLogado(UserRepository repo) {
+        return repo.findOneByLogin("user").map(User::getIgreja).orElse(null);
+    }
+
     public static User initTestUser() {
         User persistUser = createEntity();
         persistUser.setLogin(DEFAULT_LOGIN);
@@ -251,7 +257,8 @@ class UserResourceIT {
     @Test
     @Transactional
     void getAllUsers() throws Exception {
-        // Initialize the database
+        // A listagem é por igreja: o usuário precisa estar na mesma igreja de quem consulta.
+        user.setIgreja(igrejaDoUsuarioLogado(userRepository));
         userRepository.saveAndFlush(user);
 
         // Get all the users

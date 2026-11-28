@@ -124,7 +124,8 @@ class MailServiceIT {
     @Test
     void testSendEmailFromTemplate() throws Exception {
         User user = new User();
-        user.setLangKey(Constants.DEFAULT_LANGUAGE);
+        // A chave de teste "email.test.title" só existe no messages_en de teste.
+        user.setLangKey("en");
         user.setLogin("john");
         user.setEmail("john.doe@example.com");
         mailService.sendEmailFromTemplate(user, "mail/testEmail", "email.test.title");

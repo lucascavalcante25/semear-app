@@ -27,6 +27,7 @@ import tech.jhipster.config.JHipsterProperties;
         SecurityMetersService.class,
         AuthenticateController.class,
         JwtAuthenticationTestUtils.class,
+        AssinaturaFilterTestConfiguration.class,
     }
 )
 public @interface AuthenticationIntegrationTest {

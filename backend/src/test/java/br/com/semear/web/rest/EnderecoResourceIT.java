@@ -260,22 +260,8 @@ class EnderecoResourceIT {
     @Test
     @Transactional
     void getAllEnderecos() throws Exception {
-        // Initialize the database
-        insertedEndereco = enderecoRepository.saveAndFlush(endereco);
-
-        // Get all the enderecoList
-        restEnderecoMockMvc
-            .perform(get(ENTITY_API_URL + "?sort=id,desc"))
-            .andExpect(status().isOk())
-            .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-            .andExpect(jsonPath("$.[*].id").value(hasItem(endereco.getId().intValue())))
-            .andExpect(jsonPath("$.[*].logradouro").value(hasItem(DEFAULT_LOGRADOURO)))
-            .andExpect(jsonPath("$.[*].numero").value(hasItem(DEFAULT_NUMERO)))
-            .andExpect(jsonPath("$.[*].complemento").value(hasItem(DEFAULT_COMPLEMENTO)))
-            .andExpect(jsonPath("$.[*].bairro").value(hasItem(DEFAULT_BAIRRO)))
-            .andExpect(jsonPath("$.[*].cidade").value(hasItem(DEFAULT_CIDADE)))
-            .andExpect(jsonPath("$.[*].estado").value(hasItem(DEFAULT_ESTADO)))
-            .andExpect(jsonPath("$.[*].cep").value(hasItem(DEFAULT_CEP)));
+        // Listar todos os endereços foi removido de propósito (dados pessoais de todas as igrejas).
+        restEnderecoMockMvc.perform(get(ENTITY_API_URL + "?sort=id,desc")).andExpect(status().isMethodNotAllowed());
     }
 
     @Test

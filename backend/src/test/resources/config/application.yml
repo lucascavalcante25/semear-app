@@ -75,7 +75,8 @@ jhipster:
     authentication:
       jwt:
         # This token must be encoded using Base64 (you can type `echo 'secret-key'|base64` on your command line)
-        base64-secret: semear-jwt-secret-chave-local
+        # Só para testes. HS512 exige chave com pelo menos 256 bits.
+        base64-secret: xqEs4dz++irEzN1R0XeFVfpjgTzDoxTHOCuvwBJcEK4LyXNJTA6hjX9xbRmzOJ1pT38cljjvSneXBeQotXApoA==
         # Token is valid 24 hours
         token-validity-in-seconds: 86400
         token-validity-in-seconds-for-remember-me: 86400

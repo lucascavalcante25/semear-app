@@ -145,6 +145,8 @@ class NotaBibliaResourceIT {
     @BeforeEach
     void initTest() {
         notaBiblia = createEntity();
+        // Dados da Bíblia são por usuário: o registro precisa ser do usuário logado (@WithMockUser = "user").
+        notaBiblia.setUsuario(userRepository.findOneByLogin("user").orElseThrow());
     }
 
     @AfterEach

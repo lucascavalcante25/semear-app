@@ -72,7 +72,8 @@ class PublicUserResourceIT {
     @Test
     @Transactional
     void getAllPublicUsers() throws Exception {
-        // Initialize the database
+        // A listagem é por igreja: o usuário precisa estar na mesma igreja de quem consulta.
+        user.setIgreja(UserResourceIT.igrejaDoUsuarioLogado(userRepository));
         userRepository.saveAndFlush(user);
 
         // Get all the users

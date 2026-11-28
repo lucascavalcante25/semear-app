@@ -140,6 +140,8 @@ class FavoritoBibliaResourceIT {
     @BeforeEach
     void initTest() {
         favoritoBiblia = createEntity();
+        // Dados da Bíblia são por usuário: o registro precisa ser do usuário logado (@WithMockUser = "user").
+        favoritoBiblia.setUsuario(userRepository.findOneByLogin("user").orElseThrow());
     }
 
     @AfterEach

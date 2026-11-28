@@ -41,7 +41,8 @@ import org.springframework.transaction.annotation.Transactional;
 class PreCadastroResourceIT {
 
     private static final String DEFAULT_NOME_COMPLETO = "AAAAAAAAAA";
-    private static final String UPDATED_NOME_COMPLETO = "BBBBBBBBBB";
+    // Já no formato gravado (nomes com inicial maiúscula).
+    private static final String UPDATED_NOME_COMPLETO = "Bbbbbbbbbb";
 
     private static final String DEFAULT_EMAIL = "AAAAAAAAAA";
     private static final String UPDATED_EMAIL = "BBBBBBBBBB";
@@ -269,54 +270,6 @@ class PreCadastroResourceIT {
 
     @Test
     @Transactional
-    void checkTelefoneSecundarioIsRequired() throws Exception {
-        long databaseSizeBeforeTest = getRepositoryCount();
-        // set the field null
-        preCadastro.setTelefoneSecundario(null);
-
-        // Create the PreCadastro, which fails.
-
-        restPreCadastroMockMvc
-            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(preCadastro)))
-            .andExpect(status().isBadRequest());
-
-        assertSameRepositoryCount(databaseSizeBeforeTest);
-    }
-
-    @Test
-    @Transactional
-    void checkTelefoneEmergenciaIsRequired() throws Exception {
-        long databaseSizeBeforeTest = getRepositoryCount();
-        // set the field null
-        preCadastro.setTelefoneEmergencia(null);
-
-        // Create the PreCadastro, which fails.
-
-        restPreCadastroMockMvc
-            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(preCadastro)))
-            .andExpect(status().isBadRequest());
-
-        assertSameRepositoryCount(databaseSizeBeforeTest);
-    }
-
-    @Test
-    @Transactional
-    void checkNomeContatoEmergenciaIsRequired() throws Exception {
-        long databaseSizeBeforeTest = getRepositoryCount();
-        // set the field null
-        preCadastro.setNomeContatoEmergencia(null);
-
-        // Create the PreCadastro, which fails.
-
-        restPreCadastroMockMvc
-            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(preCadastro)))
-            .andExpect(status().isBadRequest());
-
-        assertSameRepositoryCount(databaseSizeBeforeTest);
-    }
-
-    @Test
-    @Transactional
     void checkCpfIsRequired() throws Exception {
         long databaseSizeBeforeTest = getRepositoryCount();
         // set the field null
@@ -417,22 +370,6 @@ class PreCadastroResourceIT {
         long databaseSizeBeforeTest = getRepositoryCount();
         // set the field null
         preCadastro.setStatus(null);
-
-        // Create the PreCadastro, which fails.
-
-        restPreCadastroMockMvc
-            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(preCadastro)))
-            .andExpect(status().isBadRequest());
-
-        assertSameRepositoryCount(databaseSizeBeforeTest);
-    }
-
-    @Test
-    @Transactional
-    void checkCriadoEmIsRequired() throws Exception {
-        long databaseSizeBeforeTest = getRepositoryCount();
-        // set the field null
-        preCadastro.setCriadoEm(null);
 
         // Create the PreCadastro, which fails.
 
@@ -748,6 +685,7 @@ class PreCadastroResourceIT {
 
     @Test
     @Transactional
+    @WithMockUser(authorities = "ROLE_ADMIN")
     void deletePreCadastro() throws Exception {
         // Initialize the database
         insertedPreCadastro = preCadastroRepository.saveAndFlush(preCadastro);

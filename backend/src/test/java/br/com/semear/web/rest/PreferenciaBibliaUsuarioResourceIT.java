@@ -137,6 +137,8 @@ class PreferenciaBibliaUsuarioResourceIT {
     @BeforeEach
     void initTest() {
         preferenciaBibliaUsuario = createEntity();
+        // Dados da Bíblia são por usuário: o registro precisa ser do usuário logado (@WithMockUser = "user").
+        preferenciaBibliaUsuario.setUsuario(userRepository.findOneByLogin("user").orElseThrow());
     }
 
     @AfterEach

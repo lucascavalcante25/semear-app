@@ -146,6 +146,8 @@ class DestaqueBibliaResourceIT {
     @BeforeEach
     void initTest() {
         destaqueBiblia = createEntity();
+        // Dados da Bíblia são por usuário: o registro precisa ser do usuário logado (@WithMockUser = "user").
+        destaqueBiblia.setUsuario(userRepository.findOneByLogin("user").orElseThrow());
     }
 
     @AfterEach

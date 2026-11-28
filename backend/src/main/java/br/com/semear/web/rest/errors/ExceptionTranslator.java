@@ -107,8 +107,9 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         if (problem.getType() == null || problem.getType().equals(URI.create("about:blank"))) problem.setType(getMappedType(err));
 
         // Preserve custom title from BadRequestAlertException (e.g. "Você já possui acesso. Faça login.")
+        // Título padrão do status ("Bad Request") também é substituído, para valer o reason do @ResponseStatus.
         String problemTitle = problem.getTitle();
-        if (problemTitle == null || problemTitle.isBlank()) {
+        if (problemTitle == null || problemTitle.isBlank() || ehTituloPadraoDoStatus(problemTitle, problem.getStatus())) {
             String title = extractTitle(err, problem.getStatus());
             problem.setTitle(title);
         }
@@ -134,6 +135,11 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         problem.setCause(buildCause(err.getCause(), request).orElse(null));
 
         return problem;
+    }
+
+    private static boolean ehTituloPadraoDoStatus(String titulo, int status) {
+        HttpStatus httpStatus = HttpStatus.resolve(status);
+        return httpStatus != null && httpStatus.getReasonPhrase().equals(titulo);
     }
 
     private String extractTitle(Throwable err, int statusCode) {
