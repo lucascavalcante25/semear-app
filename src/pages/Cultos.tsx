@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { useSearchParams } from "react-router-dom";
 import { LayoutApp } from "@/components/layout";
-import { montarCultoAvulso } from "@/lib/culto-avulso";
+import {
+  aplicarFrequencia,
+  diaSemanaDaData,
+  frequenciaDoModelo,
+  LABEL_OPCAO_FREQUENCIA,
+  type OpcaoFrequencia,
+} from "@/lib/culto-avulso";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,7 +55,6 @@ import {
   Check,
   ChevronsUpDown,
   Share2,
-  CalendarPlus,
 } from "lucide-react";
 import { toast } from "sonner";
 import { usarAutenticacao } from "@/contexts/AuthContext";
@@ -63,9 +68,7 @@ import { listarMembros, type MembroApi } from "@/modules/members/api";
 import { listarLouvores, type LouvorApp } from "@/modules/louvores/api";
 import {
   LABEL_DIA_SEMANA,
-  LABEL_FREQUENCIA_CULTO,
   type DiaSemanaCulto,
-  type FrequenciaCulto,
 } from "@/modules/escalas/automacao-api";
 import {
   listarAgendaCultos,
@@ -79,7 +82,6 @@ import {
   type CultoLouvorItemDTO,
   type CultoModeloDTO,
   type PapelCultoResponsavel,
-  type TipoCulto,
 } from "@/modules/cultos/api";
 
 const DIAS: DiaSemanaCulto[] = ["DOMINGO", "SEGUNDA", "TERCA", "QUARTA", "QUINTA", "SEXTA", "SABADO"];
@@ -230,9 +232,6 @@ export default function Cultos() {
   const podeMontarLouvoresNoCulto = podeEditar && podeVerLouvores;
 
   const [aba, setAba] = useState("agenda");
-  const [avulsoAberto, setAvulsoAberto] = useState(false);
-  const [avulso, setAvulso] = useState({ nome: "", data: "", horario: "19:00" });
-  const [salvandoAvulso, setSalvandoAvulso] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [salvandoModelos, setSalvandoModelos] = useState(false);
   const [modelos, setModelos] = useState<CultoModeloDTO[]>([]);
@@ -601,6 +600,11 @@ export default function Cultos() {
         return;
       }
     }
+    const semData = modelos.find((m) => m.tipo === "EXTRAORDINARIO" && !m.dataEspecifica);
+    if (semData) {
+      toast.error(`Informe a data do culto "${semData.nome || "sem nome"}".`);
+      return;
+    }
     setSalvandoModelos(true);
     try {
       // Sorteio usa quem está no departamento; filtro por sexo não é configurado aqui.
@@ -624,31 +628,6 @@ export default function Cultos() {
       toast.error(e instanceof Error ? e.message : "Erro ao salvar modelos.");
     } finally {
       setSalvandoModelos(false);
-    }
-  };
-
-  /** Culto numa data só (ex.: Culto de Mulheres no sábado 28/11), sem repetir toda semana. */
-  const criarCultoAvulso = async () => {
-    if (!avulso.nome.trim() || !avulso.data || !avulso.horario) {
-      toast.error("Informe nome, data e horário.");
-      return;
-    }
-    setSalvandoAvulso(true);
-    try {
-      const atuais = modelosProntos ? modelos : ((await listarModelosCulto()) ?? []);
-      const novo = montarCultoAvulso(avulso);
-      const salvos = await salvarModelosCulto([...atuais, novo]);
-      if (modelosProntos) setModelos(salvos ?? []);
-      const agenda = await listarAgendaCultos();
-      setProximos(agenda?.proximos ?? []);
-      setPassados(agenda?.passados ?? []);
-      toast.success("Culto cadastrado. Ele já aparece em Próximos.");
-      setAvulsoAberto(false);
-      setAvulso({ nome: "", data: "", horario: "19:00" });
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível cadastrar o culto.");
-    } finally {
-      setSalvandoAvulso(false);
     }
   };
 
@@ -769,7 +748,7 @@ export default function Cultos() {
               </Button>
             )}
             <Badge variant="outline" className="text-[10px] whitespace-nowrap">
-              {item.tipo === "EXTRAORDINARIO" ? "Avulso" : "Recorrente"}
+              {item.tipo === "EXTRAORDINARIO" ? "Uma vez" : "Recorrente"}
             </Badge>
             {item.temEscalaGerada && (
               <Badge variant="secondary" className="text-[10px]">
@@ -861,78 +840,15 @@ export default function Cultos() {
   return (
     <LayoutApp>
       <div className="space-y-4 min-w-0 px-0">
-        <div className="flex min-w-0 items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
-              <Church className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" />
-              Culto
-            </h1>
-            <p className="text-muted-foreground text-xs sm:text-sm mt-0.5">
-              Cultos semanais e em datas avulsas, mensagem, louvores e responsáveis.
-            </p>
-          </div>
-          {podeEditar && (
-            <Button size="sm" className="shrink-0 gap-1.5" onClick={() => setAvulsoAberto(true)}>
-              <CalendarPlus className="h-4 w-4" />
-              Culto avulso
-            </Button>
-          )}
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
+            <Church className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" />
+            Culto
+          </h1>
+          <p className="text-muted-foreground text-xs sm:text-sm mt-0.5">
+            Cultos semanais, alternados ou numa data específica, com mensagem, louvores e responsáveis.
+          </p>
         </div>
-
-        <Dialog open={avulsoAberto} onOpenChange={setAvulsoAberto}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Culto em data avulsa</DialogTitle>
-              <DialogDescription>
-                Para cultos que acontecem numa data específica, como um culto de mulheres, de jovens ou de
-                ação de graças. Ele não se repete nas outras semanas.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="avulso-nome">Nome do culto</Label>
-                <Input
-                  id="avulso-nome"
-                  placeholder="Culto de Mulheres"
-                  value={avulso.nome}
-                  onChange={(e) => setAvulso((a) => ({ ...a, nome: e.target.value }))}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="avulso-data">Data</Label>
-                  <Input
-                    id="avulso-data"
-                    type="date"
-                    value={avulso.data}
-                    onChange={(e) => setAvulso((a) => ({ ...a, data: e.target.value }))}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="avulso-hora">Horário</Label>
-                  <Input
-                    id="avulso-hora"
-                    type="time"
-                    value={avulso.horario}
-                    onChange={(e) => setAvulso((a) => ({ ...a, horario: e.target.value }))}
-                  />
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Depois de salvar, toque no culto em Próximos para colocar pregador, louvores e responsáveis.
-              </p>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setAvulsoAberto(false)}>
-                Cancelar
-              </Button>
-              <Button onClick={() => void criarCultoAvulso()} disabled={salvandoAvulso}>
-                {salvandoAvulso && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Cadastrar culto
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
 
         {carregando ? (
           <div className="flex justify-center py-16">
@@ -993,7 +909,7 @@ export default function Cultos() {
                     <div className="min-w-0">
                       <CardTitle className="text-base">Modelos de culto</CardTitle>
                       <p className="text-sm text-muted-foreground mt-1">
-                        Semanais (Domingo, Terça…) e em datas avulsas. Usados nas Escalas.
+                        Semanais, alternados ou numa data específica. Usados nas Escalas.
                       </p>
                     </div>
                     <div className="flex gap-2 shrink-0 flex-wrap w-full sm:w-auto">
@@ -1032,32 +948,27 @@ export default function Cultos() {
                           </div>
                           <div className="grid grid-cols-2 gap-2">
                             <div className="space-y-1">
-                              <Label className="text-xs">Tipo</Label>
+                              <Label className="text-xs">Frequência</Label>
                               <Select
-                                value={culto.tipo ?? "RECORRENTE"}
+                                value={frequenciaDoModelo(culto)}
                                 onValueChange={(v) => {
-                                  const tipo = v as TipoCulto;
                                   const copia = [...modelos];
-                                  copia[idx] = {
-                                    ...culto,
-                                    tipo,
-                                    ...(tipo === "EXTRAORDINARIO"
-                                      ? { frequencia: "TODA_SEMANA", dataAncora: null }
-                                      : {}),
-                                  };
+                                  copia[idx] = aplicarFrequencia(culto, v as OpcaoFrequencia);
                                   setModelos(copia);
                                 }}
                               >
                                 <SelectTrigger><SelectValue /></SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="RECORRENTE">Semanal / alternado</SelectItem>
-                                  <SelectItem value="EXTRAORDINARIO">Data avulsa (uma vez só)</SelectItem>
+                                  {(Object.keys(LABEL_OPCAO_FREQUENCIA) as OpcaoFrequencia[]).map((f) => (
+                                    <SelectItem key={f} value={f}>{LABEL_OPCAO_FREQUENCIA[f]}</SelectItem>
+                                  ))}
                                 </SelectContent>
                               </Select>
                             </div>
                             <div className="space-y-1">
                               <Label className="text-xs">Horário</Label>
                               <Input
+                                type="time"
                                 value={culto.horario}
                                 onChange={(e) => {
                                   const copia = [...modelos];
@@ -1067,7 +978,25 @@ export default function Cultos() {
                               />
                             </div>
                           </div>
-                          {(culto.tipo ?? "RECORRENTE") === "RECORRENTE" ? (
+                          {frequenciaDoModelo(culto) === "UMA_VEZ" ? (
+                            <div className="space-y-1">
+                              <Label className="text-xs">Data do culto</Label>
+                              <Input
+                                type="date"
+                                value={culto.dataEspecifica ?? ""}
+                                onChange={(e) => {
+                                  const data = e.target.value || null;
+                                  const copia = [...modelos];
+                                  copia[idx] = {
+                                    ...culto,
+                                    dataEspecifica: data,
+                                    diaSemana: data ? diaSemanaDaData(data) : culto.diaSemana,
+                                  };
+                                  setModelos(copia);
+                                }}
+                              />
+                            </div>
+                          ) : (
                             <>
                               <div className="space-y-1">
                                 <Label className="text-xs">Dia da semana</Label>
@@ -1087,30 +1016,7 @@ export default function Cultos() {
                                   </SelectContent>
                                 </Select>
                               </div>
-                              <div className="space-y-1">
-                                <Label className="text-xs">Frequência</Label>
-                                <Select
-                                  value={culto.frequencia ?? "TODA_SEMANA"}
-                                  onValueChange={(v) => {
-                                    const freq = v as FrequenciaCulto;
-                                    const copia = [...modelos];
-                                    copia[idx] = {
-                                      ...culto,
-                                      frequencia: freq,
-                                      dataAncora: freq === "SEMANAS_ALTERNADAS" ? (culto.dataAncora ?? null) : null,
-                                    };
-                                    setModelos(copia);
-                                  }}
-                                >
-                                  <SelectTrigger><SelectValue /></SelectTrigger>
-                                  <SelectContent>
-                                    {(Object.keys(LABEL_FREQUENCIA_CULTO) as FrequenciaCulto[]).map((f) => (
-                                      <SelectItem key={f} value={f}>{LABEL_FREQUENCIA_CULTO[f]}</SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                              {(culto.frequencia ?? "TODA_SEMANA") === "SEMANAS_ALTERNADAS" && (
+                              {frequenciaDoModelo(culto) === "SEMANAS_ALTERNADAS" && (
                                 <div className="space-y-1">
                                   <Label className="text-xs">Primeira ocorrência</Label>
                                   <Input
@@ -1129,19 +1035,6 @@ export default function Cultos() {
                                 </div>
                               )}
                             </>
-                          ) : (
-                            <div className="space-y-1">
-                              <Label className="text-xs">Data</Label>
-                              <Input
-                                type="date"
-                                value={culto.dataEspecifica ?? ""}
-                                onChange={(e) => {
-                                  const copia = [...modelos];
-                                  copia[idx] = { ...culto, dataEspecifica: e.target.value || null };
-                                  setModelos(copia);
-                                }}
-                              />
-                            </div>
                           )}
                           <div className="space-y-2">
                             <Label className="text-xs">Portaria / Recepção (para gerar escalas)</Label>

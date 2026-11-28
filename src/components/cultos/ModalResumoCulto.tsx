@@ -374,7 +374,7 @@ export function ModalResumoCulto({
                   <Badge className="bg-white text-olive hover:bg-white/90 text-[10px] px-1.5 py-0">Próximo</Badge>
                 ) : null}
                 <Badge variant="secondary" className="bg-white/15 text-white border-0 text-[10px] px-1.5 py-0">
-                  {item.tipo === "EXTRAORDINARIO" ? "Data avulsa" : "Recorrente"}
+                  {item.tipo === "EXTRAORDINARIO" ? "Uma vez" : "Recorrente"}
                 </Badge>
                 {item.temEscalaGerada && (
                   <Badge variant="secondary" className="bg-white/15 text-white border-0 text-[10px] px-1.5 py-0">

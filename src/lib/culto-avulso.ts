@@ -9,17 +9,30 @@ export const diaSemanaDaData = (iso: string): DiaSemanaCulto => {
   return DIA_POR_INDICE[new Date(a, m - 1, d).getDay()];
 };
 
-export type DadosCultoAvulso = { nome: string; data: string; horario: string };
+/**
+ * Opção única de frequência mostrada no cadastro. "Uma vez" corresponde ao culto
+ * EXTRAORDINARIO do backend (acontece só na data informada).
+ */
+export type OpcaoFrequencia = "TODA_SEMANA" | "SEMANAS_ALTERNADAS" | "UMA_VEZ";
 
-/** Culto que acontece uma única vez, na data informada (não se repete nas outras semanas). */
-export const montarCultoAvulso = ({ nome, data, horario }: DadosCultoAvulso): CultoModeloDTO => ({
-  nome: nome.trim(),
-  diaSemana: diaSemanaDaData(data),
-  horario,
-  tipo: "EXTRAORDINARIO",
-  dataEspecifica: data,
-  frequencia: "TODA_SEMANA",
-  dataAncora: null,
-  ativo: true,
-  regras: [],
-});
+export const LABEL_OPCAO_FREQUENCIA: Record<OpcaoFrequencia, string> = {
+  TODA_SEMANA: "Toda semana",
+  SEMANAS_ALTERNADAS: "Semanas alternadas",
+  UMA_VEZ: "Uma vez (data específica)",
+};
+
+export const frequenciaDoModelo = (c: Pick<CultoModeloDTO, "tipo" | "frequencia">): OpcaoFrequencia =>
+  c.tipo === "EXTRAORDINARIO" ? "UMA_VEZ" : (c.frequencia ?? "TODA_SEMANA");
+
+export const aplicarFrequencia = (c: CultoModeloDTO, opcao: OpcaoFrequencia): CultoModeloDTO => {
+  if (opcao === "UMA_VEZ") {
+    return { ...c, tipo: "EXTRAORDINARIO", frequencia: "TODA_SEMANA", dataAncora: null };
+  }
+  return {
+    ...c,
+    tipo: "RECORRENTE",
+    frequencia: opcao,
+    dataEspecifica: null,
+    dataAncora: opcao === "SEMANAS_ALTERNADAS" ? (c.dataAncora ?? null) : null,
+  };
+};
