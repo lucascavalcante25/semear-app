@@ -131,6 +131,8 @@ class HistoricoLeituraBibliaResourceIT {
     @BeforeEach
     void initTest() {
         historicoLeituraBiblia = createEntity();
+        // Registro do próprio usuário logado (@WithMockUser = "user"); o recurso valida o dono.
+        historicoLeituraBiblia.setUsuario(userRepository.findOneByLogin("user").orElseThrow());
     }
 
     @AfterEach

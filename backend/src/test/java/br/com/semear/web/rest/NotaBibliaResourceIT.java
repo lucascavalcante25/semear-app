@@ -433,7 +433,7 @@ class NotaBibliaResourceIT {
             .versiculoFim(UPDATED_VERSICULO_FIM)
             .versao(UPDATED_VERSAO)
             .conteudo(UPDATED_CONTEUDO)
-            .criadoEm(UPDATED_CRIADO_EM)
+            // criadoEm não muda no PUT: o servidor mantém a data de criação original.
             .atualizadoEm(UPDATED_ATUALIZADO_EM);
 
         restNotaBibliaMockMvc

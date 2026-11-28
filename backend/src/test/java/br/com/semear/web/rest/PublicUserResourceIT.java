@@ -82,8 +82,12 @@ class PublicUserResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.[?(@.id == %d)].login", user.getId()).value(user.getLogin()))
-            .andExpect(jsonPath("$.[?(@.id == %d)].keys()", user.getId()).value(Set.of("id", "login")))
-            .andExpect(jsonPath("$.[*].email").doesNotHaveJsonPath())
+            // Lista pública da igreja (aniversariantes/escolha de membros): nome, e-mail e nascimento.
+            .andExpect(
+                jsonPath("$.[?(@.id == %d)].keys()", user.getId()).value(
+                    Set.of("id", "login", "firstName", "lastName", "email", "birthDate")
+                )
+            )
             .andExpect(jsonPath("$.[*].imageUrl").doesNotHaveJsonPath())
             .andExpect(jsonPath("$.[*].langKey").doesNotHaveJsonPath());
     }

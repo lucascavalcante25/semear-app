@@ -122,6 +122,8 @@ class ProgressoLeituraUsuarioResourceIT {
     @BeforeEach
     void initTest() {
         progressoLeituraUsuario = createEntity();
+        // Registro do próprio usuário logado (@WithMockUser = "user"); o recurso valida o dono.
+        progressoLeituraUsuario.setUsuario(userRepository.findOneByLogin("user").orElseThrow());
     }
 
     @AfterEach

@@ -57,7 +57,7 @@ class PreCadastroResourceIT {
     private static final String UPDATED_TELEFONE_EMERGENCIA = "BBBBBBBBBB";
 
     private static final String DEFAULT_NOME_CONTATO_EMERGENCIA = "AAAAAAAAAA";
-    private static final String UPDATED_NOME_CONTATO_EMERGENCIA = "BBBBBBBBBB";
+    private static final String UPDATED_NOME_CONTATO_EMERGENCIA = "Bbbbbbbbbb";
 
     private static final String DEFAULT_CPF = "AAAAAAAAAA";
     private static final String UPDATED_CPF = "BBBBBBBBBB";
