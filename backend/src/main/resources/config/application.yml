@@ -236,5 +236,7 @@ semear:
   public-api-url: ${SEMEAR_PUBLIC_API_URL:}
   letras:
     lrclib-user-agent: SemearApp/1.0 (https://github.com/lucascavalcante25/semear-app)
+    # Chave gratuita gerada na área de API do site do Vagalume (vazia = desligado)
+    vagalume-api-key: ${SEMEAR_VAGALUME_API_KEY:}
   genius:
     access-token: ${SEMEAR_GENIUS_ACCESS_TOKEN:}

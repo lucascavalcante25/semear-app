@@ -22,6 +22,7 @@ public class LetraLouvorService {
     private final RestClient lrclibClient;
     private final RestClient geniusClient;
     private final CifraClubService cifraClubService;
+    private final VagalumeLetraService vagalumeLetraService;
     private final ObjectMapper objectMapper;
 
     @Value("${semear.letras.lrclib-user-agent:SemearApp/1.0 (https://github.com/lucascavalcante25/semear-app)}")
@@ -32,8 +33,13 @@ public class LetraLouvorService {
 
     public record ResultadoLetra(String texto, String fonte) {}
 
-    public LetraLouvorService(CifraClubService cifraClubService, ObjectMapper objectMapper) {
+    public LetraLouvorService(
+        CifraClubService cifraClubService,
+        VagalumeLetraService vagalumeLetraService,
+        ObjectMapper objectMapper
+    ) {
         this.cifraClubService = cifraClubService;
+        this.vagalumeLetraService = vagalumeLetraService;
         this.objectMapper = objectMapper;
         this.lrclibClient = RestClient.builder()
             .baseUrl(LRCLIB_BASE)
@@ -50,6 +56,13 @@ public class LetraLouvorService {
         Optional<ResultadoLetra> lrclib = buscarLrclib(artista.trim(), titulo.trim());
         if (lrclib.isPresent()) {
             return lrclib;
+        }
+
+        Optional<ResultadoLetra> vagalume = vagalumeLetraService
+            .buscarLetra(artista.trim(), titulo.trim())
+            .map(texto -> new ResultadoLetra(texto, "vagalume"));
+        if (vagalume.isPresent()) {
+            return vagalume;
         }
 
         if (geniusAccessToken != null && !geniusAccessToken.isBlank()) {
