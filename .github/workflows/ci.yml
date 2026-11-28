@@ -100,8 +100,10 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: maven
+      # Usa o Maven já instalado no runner: o wrapper baixaria o Maven a cada execução
+      # (e uma falha de rede nesse download derrubava o job antes de testar).
       - name: Testes de unidade e integração
-        run: ./mvnw -B -ntp verify
+        run: mvn -B -ntp verify -Dmaven.wagon.http.retryHandler.count=3
       - name: Relatórios dos testes
         if: failure()
         uses: actions/upload-artifact@v4
