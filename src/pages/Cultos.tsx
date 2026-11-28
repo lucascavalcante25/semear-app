@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { useSearchParams } from "react-router-dom";
 import { LayoutApp } from "@/components/layout";
+import { nomeLivreDisponivel, paraPayloadResponsavel, type ResponsavelEditavel } from "@/lib/responsavel-culto";
 import {
   aplicarFrequencia,
   diaSemanaDaData,
@@ -150,27 +151,41 @@ function agruparPorMes(itens: CultoAgendaItemDTO[]): GrupoMes[] {
   }));
 }
 
-type RespEdit = { papel: PapelCultoResponsavel; userId: number; nome: string };
+type RespEdit = ResponsavelEditavel;
 
 function SeletorMembro({
   label,
   valor,
   membros,
   onSelecionar,
+  onDigitar,
   onLimpar,
 }: {
   label: string;
   valor: RespEdit | null;
   membros: MembroApi[];
   onSelecionar: (m: MembroApi) => void;
+  /** Pessoa sem cadastro no app: guarda só o nome digitado. */
+  onDigitar: (nome: string) => void;
   onLimpar: () => void;
 }) {
   const [aberto, setAberto] = useState(false);
+  const [busca, setBusca] = useState("");
+  const nomeLivre = useMemo(
+    () => nomeLivreDisponivel(busca, membros.map((m) => m.name || m.login)),
+    [busca, membros],
+  );
   return (
     <div className="space-y-1.5">
       <Label className="text-xs">{label}</Label>
       <div className="flex gap-1">
-        <Popover open={aberto} onOpenChange={setAberto}>
+        <Popover
+          open={aberto}
+          onOpenChange={(abrir) => {
+            setAberto(abrir);
+            if (!abrir) setBusca("");
+          }}
+        >
           <PopoverTrigger asChild>
             <Button
               type="button"
@@ -179,17 +194,39 @@ function SeletorMembro({
               className="flex-1 justify-between font-normal h-9"
             >
               <span className="truncate">
-                {valor ? valor.nome : `Selecionar ${label.toLowerCase()}…`}
+                {valor ? valor.nome : `Selecionar ou digitar ${label.toLowerCase()}…`}
+                {valor && valor.userId == null && (
+                  <span className="ml-1.5 text-xs text-muted-foreground">(sem cadastro)</span>
+                )}
               </span>
               <ChevronsUpDown className="ml-2 h-3.5 w-3.5 shrink-0 opacity-50" />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="z-[70] w-[min(100vw-2rem,20rem)] p-0" align="start">
             <Command>
-              <CommandInput placeholder="Buscar por nome…" />
+              <CommandInput
+                placeholder="Buscar membro ou digitar um nome…"
+                value={busca}
+                onValueChange={setBusca}
+              />
               <CommandList className="max-h-56">
-                <CommandEmpty>Nenhum membro encontrado.</CommandEmpty>
-                <CommandGroup>
+                <CommandEmpty>Digite o nome da pessoa.</CommandEmpty>
+                {nomeLivre && (
+                  <CommandGroup heading="Sem cadastro no app">
+                    <CommandItem
+                      value={`__nome_livre__ ${nomeLivre}`}
+                      onSelect={() => {
+                        onDigitar(nomeLivre);
+                        setAberto(false);
+                        setBusca("");
+                      }}
+                    >
+                      <Plus className="mr-2 h-4 w-4" />
+                      Usar “{nomeLivre}”
+                    </CommandItem>
+                  </CommandGroup>
+                )}
+                <CommandGroup heading={membros.length ? "Membros" : undefined}>
                   {membros.map((m) => (
                     <CommandItem
                       key={m.idNum}
@@ -483,6 +520,12 @@ export default function Cultos() {
     });
   };
 
+  /** Responsável que ainda não tem cadastro: fica só o nome. */
+  const setResponsavelDigitado = (papel: PapelCultoResponsavel, nome: string) => {
+    setResponsaveisAlterados(true);
+    setEditResponsaveis((prev) => [...prev.filter((r) => r.papel !== papel), { papel, userId: null, nome }]);
+  };
+
   const atualizarItemNaLista = (atualizado: CultoAgendaItemDTO) => {
     const mesmaOcorrencia = (i: CultoAgendaItemDTO) =>
       i.cultoRegistroId === atualizado.cultoRegistroId && i.data === atualizado.data;
@@ -506,7 +549,7 @@ export default function Cultos() {
         grupoLouvorOrigemId: resumo.grupoLouvorOrigemId ?? null,
         louvorIds: louvores.map((l) => l.louvorId),
         responsaveisManuais: resumo.temOverrideResponsaveis
-          ? (resumo.responsaveis ?? []).map((r) => ({ papel: r.papel, userId: r.userId }))
+          ? (resumo.responsaveis ?? []).map(paraPayloadResponsavel)
           : undefined,
       });
       atualizarItemNaLista(atualizado);
@@ -562,7 +605,7 @@ export default function Cultos() {
         grupoLouvorOrigemId: editGrupoId ? Number(editGrupoId) : null,
         louvorIds: editLouvores.map((l) => l.louvorId),
         responsaveisManuais: responsaveisAlterados
-          ? editResponsaveis.map((r) => ({ papel: r.papel, userId: r.userId }))
+          ? editResponsaveis.map(paraPayloadResponsavel)
           : undefined,
       });
       toast.success("Culto atualizado.");
@@ -1279,6 +1322,7 @@ export default function Cultos() {
                           valor={portariaAtual}
                           membros={membros}
                           onSelecionar={(m) => setResponsavelPapel("PORTARIA", m)}
+                          onDigitar={(nome) => setResponsavelDigitado("PORTARIA", nome)}
                           onLimpar={() => setResponsavelPapel("PORTARIA", null)}
                         />
                         <SeletorMembro
@@ -1286,6 +1330,7 @@ export default function Cultos() {
                           valor={recepcaoAtual}
                           membros={membros}
                           onSelecionar={(m) => setResponsavelPapel("RECEPCAO", m)}
+                          onDigitar={(nome) => setResponsavelDigitado("RECEPCAO", nome)}
                           onLimpar={() => setResponsavelPapel("RECEPCAO", null)}
                         />
                         <SeletorMembro
@@ -1293,6 +1338,7 @@ export default function Cultos() {
                           valor={limpezaAtual}
                           membros={membros}
                           onSelecionar={(m) => setResponsavelPapel("LIMPEZA", m)}
+                          onDigitar={(nome) => setResponsavelDigitado("LIMPEZA", nome)}
                           onLimpar={() => setResponsavelPapel("LIMPEZA", null)}
                         />
                       </div>

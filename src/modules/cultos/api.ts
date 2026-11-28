@@ -22,7 +22,8 @@ export type CultoLouvorItemDTO = {
 
 export type CultoResponsavelDTO = {
   papel: PapelCultoResponsavel;
-  userId: number;
+  /** Nulo quando a pessoa ainda não tem cadastro no app (só o nome). */
+  userId: number | null;
   nome: string;
   origemManual: boolean;
 };
@@ -63,7 +64,7 @@ export type CultoOcorrenciaSalvarDTO = {
   observacoes?: string | null;
   grupoLouvorOrigemId?: number | null;
   louvorIds?: number[];
-  responsaveisManuais?: { papel: PapelCultoResponsavel; userId: number }[];
+  responsaveisManuais?: { papel: PapelCultoResponsavel; userId: number | null; nome?: string }[];
 };
 
 export type CultoCancelarDTO = {

@@ -372,15 +372,21 @@ public class CultoAgendaService {
             cultoOcorrenciaResponsavelRepository.deleteByCultoOcorrenciaId(oc.getId());
             entityManager.flush();
             for (CultoOcorrenciaSalvarDTO.ResponsavelDTO r : dto.getResponsaveisManuais()) {
-                if (r.getPapel() == null || r.getUserId() == null) continue;
-                User user = userRepository
-                    .findById(r.getUserId())
-                    .filter(u -> u.getIgreja() != null && Objects.equals(u.getIgreja().getId(), igrejaId))
-                    .orElseThrow(() -> new BadRequestAlertException("Membro não encontrado", ENTITY, "usernotfound"));
+                if (r.getPapel() == null) continue;
                 CultoOcorrenciaResponsavel resp = new CultoOcorrenciaResponsavel();
                 resp.setCultoOcorrencia(oc);
                 resp.setPapel(r.getPapel());
-                resp.setUser(user);
+                if (r.getUserId() != null) {
+                    User user = userRepository
+                        .findById(r.getUserId())
+                        .filter(u -> u.getIgreja() != null && Objects.equals(u.getIgreja().getId(), igrejaId))
+                        .orElseThrow(() -> new BadRequestAlertException("Membro não encontrado", ENTITY, "usernotfound"));
+                    resp.setUser(user);
+                } else {
+                    String nomeLivre = ResponsavelCultoNomes.normalizarNomeLivre(r.getNome());
+                    if (nomeLivre == null) continue;
+                    resp.setNomeLivre(nomeLivre);
+                }
                 resp.setOrigemManual(true);
                 cultoOcorrenciaResponsavelRepository.save(resp);
             }
@@ -493,11 +499,11 @@ public class CultoAgendaService {
         if (ocorrenciaIds == null || ocorrenciaIds.isEmpty()) return Map.of();
         Map<Long, List<CultoAgendaItemDTO.CultoResponsavelDTO>> porOc = new HashMap<>();
         for (CultoOcorrenciaResponsavel r : cultoOcorrenciaResponsavelRepository.findByCultoOcorrenciaIdInWithUser(ocorrenciaIds)) {
-            if (r.getCultoOcorrencia() == null || r.getUser() == null) continue;
+            if (r.getCultoOcorrencia() == null || (r.getUser() == null && r.getNomeLivre() == null)) continue;
             CultoAgendaItemDTO.CultoResponsavelDTO rd = new CultoAgendaItemDTO.CultoResponsavelDTO();
             rd.setPapel(r.getPapel());
-            rd.setUserId(r.getUser().getId());
-            rd.setNome(nomeUser(r.getUser()));
+            rd.setUserId(r.getUser() != null ? r.getUser().getId() : null);
+            rd.setNome(r.getUser() != null ? nomeUser(r.getUser()) : r.getNomeLivre());
             rd.setOrigemManual(true);
             porOc.computeIfAbsent(r.getCultoOcorrencia().getId(), x -> new ArrayList<>()).add(rd);
         }

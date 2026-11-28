@@ -28,11 +28,15 @@ public class CultoOcorrenciaResponsavel implements Serializable {
     @Column(name = "papel", nullable = false, length = 30)
     private PapelCultoResponsavel papel;
 
-    @NotNull
+    /** Membro cadastrado. Nulo quando o responsável foi digitado (ver {@link #nomeLivre}). */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id")
     @JsonIgnoreProperties(value = { "hibernateLazyInitializer", "handler", "password", "authorities" }, allowSetters = true)
     private User user;
+
+    /** Nome de quem ainda não tem cadastro no app. */
+    @Column(name = "nome_livre", length = 120)
+    private String nomeLivre;
 
     @NotNull
     @Column(name = "origem_manual", nullable = false)
@@ -46,6 +50,8 @@ public class CultoOcorrenciaResponsavel implements Serializable {
     public void setPapel(PapelCultoResponsavel papel) { this.papel = papel; }
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
+    public String getNomeLivre() { return nomeLivre; }
+    public void setNomeLivre(String nomeLivre) { this.nomeLivre = nomeLivre; }
     public Boolean getOrigemManual() { return origemManual; }
     public void setOrigemManual(Boolean origemManual) { this.origemManual = origemManual; }
 }

@@ -43,7 +43,11 @@ public class CultoOcorrenciaSalvarDTO implements Serializable {
     public static class ResponsavelDTO implements Serializable {
         private PapelCultoResponsavel papel;
         private Long userId;
+        /** Usado quando a pessoa não tem cadastro (userId nulo). */
+        private String nome;
 
+        public String getNome() { return nome; }
+        public void setNome(String nome) { this.nome = nome; }
         public PapelCultoResponsavel getPapel() { return papel; }
         public void setPapel(PapelCultoResponsavel papel) { this.papel = papel; }
         public Long getUserId() { return userId; }

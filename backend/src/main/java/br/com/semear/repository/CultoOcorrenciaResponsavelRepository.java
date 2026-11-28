@@ -17,7 +17,7 @@ public interface CultoOcorrenciaResponsavelRepository extends JpaRepository<Cult
     @Query(
         """
         SELECT r FROM CultoOcorrenciaResponsavel r
-        JOIN FETCH r.user
+        LEFT JOIN FETCH r.user
         WHERE r.cultoOcorrencia.id IN :ocorrenciaIds
         """
     )

@@ -143,4 +143,5 @@
     <include file="config/liquibase/changelog/20261126000004_campanha_oferta.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261126000005_como_estou.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261127000001_remove_como_estou.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261128000001_responsavel_culto_nome_livre.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

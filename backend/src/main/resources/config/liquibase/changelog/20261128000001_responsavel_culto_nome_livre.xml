@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Portaria/recepção/limpeza do culto podem ser pessoas que ainda não têm cadastro no app:
+        o responsável passa a ser um membro (user_id) OU um nome digitado (nome_livre).
+    -->
+    <changeSet id="20261128000001-1" author="semear">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="culto_ocorrencia_responsavel" columnName="nome_livre"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="culto_ocorrencia_responsavel">
+            <column name="nome_livre" type="varchar(120)"/>
+        </addColumn>
+        <dropNotNullConstraint tableName="culto_ocorrencia_responsavel" columnName="user_id" columnDataType="bigint"/>
+    </changeSet>
+</databaseChangeLog>
