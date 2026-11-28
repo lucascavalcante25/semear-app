@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent } from "react";
+import { correspondeBusca } from "@/lib/busca-texto";
 import { LayoutApp } from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -977,16 +978,9 @@ export default function PaginaLouvores() {
   );
 
   const louvoresFiltrados = useMemo(() => {
-    const q = buscaTexto.trim().toLowerCase();
     return louvores.filter((l) => {
       if (filtroTipo !== "todos" && l.type !== filtroTipo) return false;
-      if (!q) return true;
-      return (
-        l.title.toLowerCase().includes(q) ||
-        l.artist.toLowerCase().includes(q) ||
-        (l.key ?? "").toLowerCase().includes(q) ||
-        typeConfig[l.type].label.toLowerCase().includes(q)
-      );
+      return correspondeBusca(buscaTexto, l.title, l.artist, l.key, typeConfig[l.type].label);
     });
   }, [louvores, buscaTexto, filtroTipo]);
   const obterLouvorPorId = (id: string) => louvores.find((p) => p.id === id);

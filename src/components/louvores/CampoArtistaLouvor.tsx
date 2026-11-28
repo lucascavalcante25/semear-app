@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { correspondeBusca } from "@/lib/busca-texto";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { listarArtistasLouvor } from "@/modules/louvores/api";
@@ -26,10 +27,11 @@ export function CampoArtistaLouvor({
   const containerRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
 
-  const carregarSugestoes = useCallback(async (termo: string) => {
+  // Carrega todos os artistas e filtra aqui, ignorando acento e maiúscula.
+  const carregarSugestoes = useCallback(async () => {
     if (!ativo) return;
     try {
-      const lista = await listarArtistasLouvor(termo.trim() || undefined);
+      const lista = await listarArtistasLouvor();
       setSugestoes(lista);
     } catch {
       setSugestoes([]);
@@ -38,11 +40,8 @@ export function CampoArtistaLouvor({
 
   useEffect(() => {
     if (!ativo || !aberto) return;
-    const timer = window.setTimeout(() => {
-      void carregarSugestoes(value);
-    }, 150);
-    return () => window.clearTimeout(timer);
-  }, [ativo, aberto, value, carregarSugestoes]);
+    void carregarSugestoes();
+  }, [ativo, aberto, carregarSugestoes]);
 
   useEffect(() => {
     if (!aberto) return;
@@ -57,10 +56,7 @@ export function CampoArtistaLouvor({
   }, [aberto]);
 
   const sugestoesVisiveis = useMemo(() => {
-    const termo = value.trim().toLowerCase();
-    const lista = termo
-      ? sugestoes.filter((nome) => nome.toLowerCase().includes(termo))
-      : sugestoes;
+    const lista = sugestoes.filter((nome) => correspondeBusca(value, nome));
     const unicos = Array.from(new Set(lista));
     return unicos.slice(0, 12);
   }, [sugestoes, value]);
@@ -92,7 +88,7 @@ export function CampoArtistaLouvor({
         aria-autocomplete="list"
         onFocus={() => {
           setAberto(true);
-          void carregarSugestoes(value);
+          void carregarSugestoes();
         }}
         onChange={(e) => {
           onChange(e.target.value);

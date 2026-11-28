@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { correspondeBusca } from "@/lib/busca-texto";
 import { Loader2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -128,13 +129,7 @@ export function ModalSelecionarLouvoresRepertorio({
   );
 
   const filtrados = useMemo(() => {
-    const termo = busca.trim().toLowerCase();
-    if (!termo) return disponiveis;
-    return disponiveis.filter(
-      (l) =>
-        l.title.toLowerCase().includes(termo) ||
-        l.artist?.toLowerCase().includes(termo),
-    );
+    return disponiveis.filter((l) => correspondeBusca(busca, l.title, l.artist));
   }, [busca, disponiveis]);
 
   const toggle = (id: number) => {
