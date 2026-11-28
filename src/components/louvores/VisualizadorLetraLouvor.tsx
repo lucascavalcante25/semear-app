@@ -176,8 +176,6 @@ export function VisualizadorLetraLouvor({
       ? "Manual"
       : fonte === "lrclib"
         ? "LRCLIB"
-        : fonte === "vagalume"
-          ? "Vagalume"
           : fonte === "genius"
           ? "Genius"
           : fonte === "cifraclub"
