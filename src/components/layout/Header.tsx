@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { MenuMobile } from "./MobileMenu";
-import { usarEhMobile } from "@/hooks/use-mobile";
-import { usarNotificacoes } from "@/contexts/NotificationsContext";
+import { useEhMobile } from "@/hooks/use-mobile";
+import { useNotificacoes } from "@/contexts/NotificationsContext";
 import { useSidebarLayout } from "@/contexts/SidebarLayoutContext";
 import {
   DropdownMenu,
@@ -18,7 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { useAvatarUrlCurrentUser } from "@/hooks/use-avatar-url";
 import { canAccess } from "@/auth/permissions";
 import { BadgesCargos } from "@/components/membros/BadgesCargos";
@@ -26,17 +26,17 @@ import { useCargosIgreja } from "@/hooks/use-cargos-igreja";
 import { obterRotulosCargos } from "@/lib/rotulos-cargos";
 import { podeVerPreCadastrosPendentes } from "@/lib/pre-cadastro-permissoes";
 import { Link, useNavigate } from "react-router-dom";
-import { usarTema } from "@/contexts/ThemeContext";
+import { useTema } from "@/contexts/ThemeContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import { cn } from "@/lib/utils";
 
 
 export function Cabecalho() {
-  const isMobile = usarEhMobile();
+  const isMobile = useEhMobile();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { aberta: sidebarAberta, alternar: alternarSidebar } = useSidebarLayout();
-  const { pendentesCount, notificacoes } = usarNotificacoes();
-  const { user, logout } = usarAutenticacao();
+  const { pendentesCount, notificacoes } = useNotificacoes();
+  const { user, logout } = useAutenticacao();
   const cargosIgreja = useCargosIgreja();
   const avatarUrl = useAvatarUrlCurrentUser();
   const rotulosCargosUsuario = user
@@ -47,7 +47,7 @@ export function Cabecalho() {
     : [];
 
   const navigate = useNavigate();
-  const { theme, toggleTheme } = usarTema();
+  const { theme, toggleTheme } = useTema();
   const { nomeExibicao, subtituloExibicao, logoUrl } = useIgrejaConfiguracao();
   const { mostrarLembrete: pushPendente } = usePushLembretePendente();
   const podeVerPreCadastros = podeVerPreCadastrosPendentes(user?.role);

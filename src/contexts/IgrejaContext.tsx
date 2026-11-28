@@ -6,7 +6,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { API_ATIVA } from "@/modules/api/client";
 import {
   obterConfiguracaoPublica,
@@ -51,7 +51,7 @@ type ValorContextoIgreja = {
 const IgrejaContext = createContext<ValorContextoIgreja | undefined>(undefined);
 
 export function ProvedorIgreja({ children }: { children: React.ReactNode }) {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [configuracao, setConfiguracao] = useState<IgrejaConfiguracao | null>(null);
   const [publica, setPublica] = useState<IgrejaPublica>(FALLBACK_PUBLICA);
   const [pix, setPix] = useState<IgrejaPix | null>(null);

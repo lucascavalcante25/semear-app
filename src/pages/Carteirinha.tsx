@@ -3,7 +3,7 @@ import QRCode from "qrcode";
 import { IdCard } from "lucide-react";
 import { LayoutApp } from "@/components/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import { useAvatarUrlCurrentUser } from "@/hooks/use-avatar-url";
 import { ROLE_LABELS } from "@/auth/permissions";
@@ -20,7 +20,7 @@ const iniciais = (nome?: string) =>
 
 /** Carteirinha digital de membro: para mostrar na recepção, em eventos ou em outra igreja. */
 export default function PaginaCarteirinha() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const { nomeExibicao, logoUrl } = useIgrejaConfiguracao();
   const avatarUrl = useAvatarUrlCurrentUser();
   const [conta, setConta] = useState<ContaDTO | null>(null);

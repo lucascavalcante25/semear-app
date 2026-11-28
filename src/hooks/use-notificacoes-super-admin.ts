@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { obterMenuResumoAdmin } from "@/modules/admin/monitoramento";
-import { usarPollingInteligente } from "@/hooks/use-polling-inteligente";
+import { usePollingInteligente } from "@/hooks/use-polling-inteligente";
 
 const INTERVALO_VISIVEL_MS = 45_000;
 const INTERVALO_OCULTO_MS = 120_000;
@@ -38,8 +38,8 @@ function contagemNaoVista(atual: number, visto: number | null): number {
   return Math.max(0, atual - visto);
 }
 
-export function usarNotificacoesSuperAdmin() {
-  const { user } = usarAutenticacao();
+export function useNotificacoesSuperAdmin() {
+  const { user } = useAutenticacao();
   const location = useLocation();
   const [solicitacoesPendentes, setSolicitacoesPendentes] = useState(0);
   const [suporteNaoLidas, setSuporteNaoLidas] = useState(0);
@@ -71,7 +71,7 @@ export function usarNotificacoesSuperAdmin() {
     void carregar();
   }, [carregar]);
 
-  usarPollingInteligente({
+  usePollingInteligente({
     ativo: !!userId,
     aoAtualizar: () => void carregar(),
     intervaloVisivelMs: INTERVALO_VISIVEL_MS,

@@ -40,10 +40,10 @@ import {
   Pencil,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import { canWrite } from "@/auth/permissions";
-import { usarEhMobile } from "@/hooks/use-mobile";
+import { useEhMobile } from "@/hooks/use-mobile";
 import { apiParaMascaraData, dataMascaraParaApi } from "@/lib/mascara-telefone";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
@@ -197,7 +197,10 @@ function formatarValorGrafico(valor: number): string {
   return `${sinal}R$ ${abs.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}`;
 }
 
-function RotuloSaldoGrafico(props: LabelProps) {
+/** O recharts entrega o ponto do gráfico em `payload`, que não está no tipo LabelProps. */
+type RotuloProps = LabelProps & { payload?: unknown };
+
+function RotuloSaldoGrafico(props: RotuloProps) {
   const { x = 0, y = 0, width = 0, payload } = props;
   const ponto = payload as PontoGraficoMensal | undefined;
   if (!ponto || (ponto.entradas === 0 && ponto.saidas === 0)) {
@@ -220,13 +223,13 @@ function RotuloSaldoGrafico(props: LabelProps) {
   );
 }
 
-function RotuloSaldoEntradas(props: LabelProps) {
+function RotuloSaldoEntradas(props: RotuloProps) {
   const ponto = props.payload as PontoGraficoMensal | undefined;
   if (!ponto || ponto.entradas < ponto.saidas) return null;
   return RotuloSaldoGrafico(props);
 }
 
-function RotuloSaldoSaidas(props: LabelProps) {
+function RotuloSaldoSaidas(props: RotuloProps) {
   const ponto = props.payload as PontoGraficoMensal | undefined;
   if (!ponto || ponto.saidas <= ponto.entradas) return null;
   return RotuloSaldoGrafico(props);
@@ -898,7 +901,7 @@ function ListaLancamentosAgrupados({
 }
 
 export default function Financeiro() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const { configuracao, logoUrl } = useIgrejaConfiguracao();
   const dadosIgrejaRelatorio: DadosIgrejaRelatorio = {
     nome: configuracao?.nome || "Igreja",
@@ -907,7 +910,7 @@ export default function Financeiro() {
     logoUrl: logoUrl || MARCA.logoIcon,
   };
   const podeEscreverFinanceiro = canWrite(user, "/financeiro");
-  const isMobile = usarEhMobile();
+  const isMobile = useEhMobile();
   const [lancamentos, setLancamentos] = useState<LancamentoApp[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [dialogAberto, setDialogAberto] = useState(false);

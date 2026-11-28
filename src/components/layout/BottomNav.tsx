@@ -7,7 +7,7 @@ import {
   MoreHorizontal 
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canAccess } from "@/auth/permissions";
 
 const navItems = [
@@ -20,7 +20,7 @@ const navItems = [
 
 export function NavegacaoInferior() {
   const location = useLocation();
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const filteredItems = navItems.filter((item) => canAccess(user, item.path));
 
   return (

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Bell, Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { ativarPushCompleto, verificarSuportePush } from "@/modules/notificacoes/push";
 import { obterPreferenciasNotificacao } from "@/modules/notificacoes/api";
 import { toast } from "sonner";
@@ -11,7 +11,7 @@ import { toast } from "sonner";
  * Card discreto para opt-in de push — exibido apenas quando disponível e usuário ainda não ativou.
  */
 export function AtivarPushCard() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [disponivel, setDisponivel] = useState(false);
   const [jaAtivou, setJaAtivou] = useState(true);
   const [carregando, setCarregando] = useState(true);

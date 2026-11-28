@@ -37,7 +37,7 @@ import {
   type MonitoramentoHistoricoPonto,
 } from "@/modules/admin/monitoramento";
 import { cn } from "@/lib/utils";
-import { usarPollingInteligente } from "@/hooks/use-polling-inteligente";
+import { usePollingInteligente } from "@/hooks/use-polling-inteligente";
 
 const INTERVALO_ATUALIZACAO_MS = 60_000;
 
@@ -131,7 +131,7 @@ export default function MonitoramentoSuperAdmin() {
     void carregar();
   }, [carregar]);
 
-  usarPollingInteligente({
+  usePollingInteligente({
     ativo: true,
     aoAtualizar: () => void carregar(),
     intervaloVisivelMs: INTERVALO_ATUALIZACAO_MS,

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CampoSenha } from "@/components/ui/password-input";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { aplicarMascaraCpf } from "@/lib/mascara-telefone";
 import { MARCA } from "@/lib/plataforma";
 import { rastrearCtaTesteGratis } from "@/lib/analytics";
@@ -37,7 +37,7 @@ type LocationState = {
 
 export default function Entrar() {
   useTituloDocumento({ area: "produto" });
-  const { login, user, defaultRoute } = usarAutenticacao();
+  const { login, user, defaultRoute } = useAutenticacao();
   const navigate = useNavigate();
   const location = useLocation();
   const [identificador, setIdentificador] = useState("");

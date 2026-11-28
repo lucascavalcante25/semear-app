@@ -57,7 +57,8 @@ const normalizarEmail = (value: string) =>
     .replace("@semear.com.br", "@semear.com");
 
 const mapearPerfilParaApi = (perfil: Role) => {
-  const mapa: Record<Role, string> = {
+  // Pré-cadastro nunca concede super admin; perfis sem mapeamento caem em MEMBRO.
+  const mapa: Partial<Record<Role, string>> = {
     admin: "ADMIN",
     pastor: "PASTOR",
     copastor: "COPASTOR",

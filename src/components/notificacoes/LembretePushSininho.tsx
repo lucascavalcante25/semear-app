@@ -3,11 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { usePushLembretePendente } from "@/hooks/use-push-lembrete-pendente";
 import { canAccess } from "@/auth/permissions";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 
 /** Lembrete discreto no sininho — só aparece quando push ainda não foi ativado neste dispositivo. */
 export function LembretePushSininho() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const navigate = useNavigate();
   const { carregando, mostrarLembrete, bloqueado } = usePushLembretePendente();
 

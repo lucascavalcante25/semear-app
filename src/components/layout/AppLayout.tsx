@@ -1,6 +1,6 @@
 import { ReactNode, Suspense, createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { createPortal } from "react-dom";
 import { BannerTesteGratis } from "@/components/comercial/BannerTesteGratis";
 import { BotaoFlutuanteSuporte } from "@/components/suporte/BotaoFlutuanteSuporte";
@@ -10,7 +10,7 @@ import { useTituloDocumento } from "@/hooks/use-titulo-documento";
 import { Cabecalho } from "./Header";
 import { NavegacaoInferior } from "./BottomNav";
 import { BarraLateral } from "./Sidebar";
-import { usarEhMobile } from "@/hooks/use-mobile";
+import { useEhMobile } from "@/hooks/use-mobile";
 import { ModalInformativoLogin } from "@/components/informativo/ModalInformativoLogin";
 import { ModalAvisoEscalaLogin } from "@/components/escalas/ModalAvisoEscalaLogin";
 import { cn } from "@/lib/utils";
@@ -30,7 +30,7 @@ interface LayoutAppProps {
 const ContextoLayoutPersistente = createContext<{ definirLargura: (l: Largura) => void } | null>(null);
 
 function LayoutAppInterno({ children, largura = "padrao" }: LayoutAppProps) {
-  const isMobile = usarEhMobile();
+  const isMobile = useEhMobile();
   const { aberta: sidebarAberta } = useSidebarLayout();
   const { nomeExibicao } = useIgrejaConfiguracao();
   useTituloDocumento({ igreja: nomeExibicao, area: "produto" });
@@ -124,7 +124,7 @@ function RolarAoTopo() {
  * montam uma vez só; ao navegar, só o conteúdo (Outlet) é trocado.
  */
 export function LayoutPersistente() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [largura, setLargura] = useState<Largura>("padrao");
   const contexto = useMemo(() => ({ definirLargura: setLargura }), []);
   const conteudo = (

@@ -2,12 +2,12 @@ import { Link } from "react-router-dom";
 import { LifeBuoy } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { podeAcessarSuporte } from "@/auth/permissions";
 import { TEXTO_SUPORTE } from "@/lib/plataforma";
 
 export function CardAjudaSuporte() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   if (!podeAcessarSuporte(user)) return null;
 
   return (

@@ -16,11 +16,11 @@ import {
 } from "@/components/dashboard";
 import { BannerInformativoDashboard } from "@/components/dashboard/BannerInformativoDashboard";
 import { AlertasSecretariaEscalas } from "@/components/escalas/AlertasSecretariaEscalas";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import { canAccess, podeVerVisaoGerencial } from "@/auth/permissions";
 const Inicio = () => {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const { configuracao, publica } = useIgrejaConfiguracao();
   const visaoGerencial = podeVerVisaoGerencial(user);
   const mostrarEventos = canAccess(user, "/eventos");

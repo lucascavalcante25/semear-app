@@ -36,7 +36,7 @@ import {
   type IgrejaConfiguracao,
   type TipoChavePix,
 } from "@/modules/igreja/api";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canWrite, podeGerenciarDocumentosIgreja } from "@/auth/permissions";
 import { DocumentosIgrejaTab } from "@/components/documentos/DocumentosIgrejaTab";
 import { CargosPermissoesPanel } from "@/components/configuracoes/CargosPermissoesPanel";
@@ -47,7 +47,7 @@ const ABAS = ["dados", "responsavel", "endereco", "pix", "visual", "textos", "si
 type AbaConfig = (typeof ABAS)[number];
 
 export default function ConfiguracoesIgreja() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [searchParams, setSearchParams] = useSearchParams();
   const { configuracao, aplicarLocal, logoUrl: logoUrlAtual } = useIgrejaConfiguracao();
   const abaParam = searchParams.get("aba");
@@ -245,7 +245,7 @@ export default function ConfiguracoesIgreja() {
   const set = (k: keyof IgrejaConfiguracao, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   return (
-    <LayoutApp title="Configurações da Igreja">
+    <LayoutApp>
       <Tabs
         value={abaAtiva}
         onValueChange={(v) => setSearchParams({ aba: v }, { replace: true })}
@@ -462,7 +462,7 @@ export default function ConfiguracoesIgreja() {
                 </div>
                 <Switch
                   checked={form.requerAprovacaoOracaoPublica ?? true}
-                  onCheckedChange={(v) => set("requerAprovacaoOracaoPublica", v)}
+                  onCheckedChange={(v) => setForm((f) => ({ ...f, requerAprovacaoOracaoPublica: v }))}
                 />
               </div>
               <Button onClick={salvarGeral} disabled={salvando}>Salvar textos</Button>

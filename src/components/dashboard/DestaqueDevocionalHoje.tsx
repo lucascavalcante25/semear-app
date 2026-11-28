@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { requisicaoApi } from "@/modules/api/client";
 import { EVENTO_JORNADA_ATUALIZADA, obterJornada } from "@/modules/jornada/api";
 import type { JornadaBiblia } from "@/modules/jornada/types";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canAccess } from "@/auth/permissions";
 import { cn } from "@/lib/utils";
 import {
@@ -26,7 +26,7 @@ type DevocionalHoje = {
 /** Cartão do Início que leva ao devocional do dia e mostra a sequência de leitura. */
 export function DestaqueDevocionalHoje() {
   const navigate = useNavigate();
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const podeVer = canAccess(user, "/devocionais");
   const [devocional, setDevocional] = useState<DevocionalHoje | null>(null);
   const [progresso, setProgresso] = useState(() => lerProgresso(user?.id));

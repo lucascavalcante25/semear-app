@@ -22,7 +22,7 @@ import {
 import { Eye, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import type { EscalaDTO } from "@/modules/escalas/api";
 import {
   descartarGeracaoEscalas,
@@ -51,7 +51,7 @@ const ehEscalaLimpeza = (escala: EscalaDTO) => {
 };
 
 export function EscalasCiclosGerados({ geracoes, onGeracoesChange, onConfigPatch }: Props) {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [verGeracaoId, setVerGeracaoId] = useState<number | null>(null);
   const [escalasGeracao, setEscalasGeracao] = useState<EscalaDTO[]>([]);
   const [carregandoEscalas, setCarregandoEscalas] = useState(false);

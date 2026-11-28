@@ -37,7 +37,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { requisicaoApi, URL_BASE_API } from "@/modules/api/client";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import { buildBibliaUrl } from "@/lib/versiculo-ref";
 import { livrosBiblia, type LivroBiblia } from "@/data/bible-books";
@@ -108,7 +108,7 @@ function ConteudoDevocional({
   daPlataforma,
 }: ConteudoDevocionalProps) {
   const navigate = useNavigate();
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const { nomeExibicao } = useIgrejaConfiguracao();
   const [progresso, setProgresso] = useState<ProgressoDevocional>(() => lerProgresso(user?.id));
   const [copiado, setCopiado] = useState(false);
@@ -557,7 +557,7 @@ function FormularioNovoDevocional({
 }
 
 export default function PaginaDevocionais() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [devocional, setDevocional] = useState<ConteudoDevocionalProps | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);

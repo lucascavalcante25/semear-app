@@ -12,7 +12,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { livrosBiblia } from "@/data/bible-books";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import { canWrite } from "@/auth/permissions";
 import {
@@ -212,7 +212,7 @@ function LinhaLeituraPlano({
 }
 
 export function ProgressoEspiritual() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const { configuracao } = useIgrejaConfiguracao();
   const dataInicioPlano = configuracao?.dataInicioPlanoLeitura;
   const userId = obterIdUsuario(user?.id);

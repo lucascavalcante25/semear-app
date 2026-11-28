@@ -11,7 +11,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { obterResumoDashboard, type DashboardResumoDTO } from "@/modules/dashboard/api";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canAccess, canWrite, podeVerVisaoGerencial } from "@/auth/permissions";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +28,7 @@ type KpiItem = {
 };
 
 export function KpisResumo() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [resumo, setResumo] = useState<DashboardResumoDTO | null>(null);
   const [carregando, setCarregando] = useState(true);
 

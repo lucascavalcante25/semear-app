@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from "react-router-dom";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canAccess } from "@/auth/permissions";
 import { GuardAssinatura } from "@/components/auth/AssinaturaGuard";
 
@@ -8,7 +8,7 @@ type RequerAutenticacaoProps = {
 };
 
 export function RequerAutenticacao({ children }: RequerAutenticacaoProps) {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const location = useLocation();
 
   if (!user) {

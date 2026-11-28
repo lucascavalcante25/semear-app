@@ -58,7 +58,10 @@ export const limparToken = () => {
   window.localStorage.removeItem(CHAVE_TOKEN);
 };
 
-type OpcoesApi = RequestInit & { auth?: boolean };
+/** Corpo da requisição: os tipos nativos do fetch ou um objeto, que vira JSON. */
+export type CorpoApi = BodyInit | Record<string, unknown> | object | null;
+
+type OpcoesApi = Omit<RequestInit, "body"> & { auth?: boolean; body?: CorpoApi };
 
 export class ErroRequisicaoApi extends Error {
   status: number;
@@ -70,7 +73,7 @@ export class ErroRequisicaoApi extends Error {
   }
 }
 
-function prepararBody(body: BodyInit | null | undefined): BodyInit | undefined {
+function prepararBody(body: CorpoApi | undefined): BodyInit | undefined {
   if (body == null) return undefined;
   if (
     typeof body === "string" ||

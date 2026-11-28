@@ -19,7 +19,7 @@ import {
 } from "@/components/suporte/ConversaSuporte";
 import { obterConta } from "@/modules/account/api";
 import { formatarTelefone } from "@/lib/masks";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { podeAcessarSuporte } from "@/auth/permissions";
 import { aplicarMascaraTelefone } from "@/lib/mascara-telefone";
 import {
@@ -45,7 +45,7 @@ import { marcarNotificacaoComoVista } from "@/modules/notifications/api";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { TEXTO_SUPORTE } from "@/lib/plataforma";
-import { usarNotificacoes } from "@/contexts/NotificationsContext";
+import { useNotificacoes } from "@/contexts/NotificationsContext";
 
 const TIPOS: TipoSolicitacaoSuporte[] = ["DUVIDA", "SUGESTAO", "RECLAMACAO", "MELHORIA", "ERRO", "OUTRO"];
 const STATUS_FILTRO: (StatusSolicitacaoSuporte | "TODOS")[] = [
@@ -63,8 +63,8 @@ function formatarData(iso?: string) {
 }
 
 export default function Suporte() {
-  const { user } = usarAutenticacao();
-  const { refreshNotificacoes } = usarNotificacoes();
+  const { user } = useAutenticacao();
+  const { refreshNotificacoes } = useNotificacoes();
   const navigate = useNavigate();
   const { id: idParam } = useParams<{ id?: string }>();
   const detalheId = idParam ? Number(idParam) : null;

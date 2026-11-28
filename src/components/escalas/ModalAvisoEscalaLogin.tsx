@@ -12,12 +12,12 @@ import { CalendarDays, CheckCircle2, HandHeart, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { avisosLoginEscalas, type EscalaLoginAvisoDTO } from "@/modules/escalas/automacao-api";
 import { confirmarItemEscala } from "@/modules/escalas/api";
-import { usarAutenticacao } from "@/contexts/AuthContext";
-import { usarNotificacoes } from "@/contexts/NotificationsContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
+import { useNotificacoes } from "@/contexts/NotificationsContext";
 
 export function ModalAvisoEscalaLogin() {
-  const { user } = usarAutenticacao();
-  const { refreshNotificacoes } = usarNotificacoes();
+  const { user } = useAutenticacao();
+  const { refreshNotificacoes } = useNotificacoes();
   const [avisos, setAvisos] = useState<EscalaLoginAvisoDTO[]>([]);
   const [indice, setIndice] = useState(0);
   const [aberto, setAberto] = useState(false);

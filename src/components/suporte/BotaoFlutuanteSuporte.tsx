@@ -1,14 +1,14 @@
 import { Link, useLocation } from "react-router-dom";
 import { LifeBuoy } from "lucide-react";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { podeAcessarSuporte } from "@/auth/permissions";
 import { cn } from "@/lib/utils";
-import { usarEhMobile } from "@/hooks/use-mobile";
+import { useEhMobile } from "@/hooks/use-mobile";
 
 export function BotaoFlutuanteSuporte() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const location = useLocation();
-  const isMobile = usarEhMobile();
+  const isMobile = useEhMobile();
 
   if (!podeAcessarSuporte(user) || location.pathname.startsWith("/suporte")) {
     return null;

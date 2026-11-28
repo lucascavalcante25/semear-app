@@ -9,8 +9,8 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { LembretePushSininho } from "@/components/notificacoes/LembretePushSininho";
-import { usarNotificacoes } from "@/contexts/NotificationsContext";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useNotificacoes } from "@/contexts/NotificationsContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import type { NotificacaoItem } from "@/modules/notifications/api";
 import {
   marcarNotificacaoComoLida,
@@ -75,8 +75,8 @@ function ItemNotificacaoSininho({ notificacao, marcando, onMarcarLida, onAbrir }
 
 export function PainelSininhoNotificacoes() {
   const navigate = useNavigate();
-  const { user } = usarAutenticacao();
-  const { pendentesCount, notificacoes, removerNotificacaoLocal } = usarNotificacoes();
+  const { user } = useAutenticacao();
+  const { pendentesCount, notificacoes, removerNotificacaoLocal } = useNotificacoes();
   const [marcandoTodas, setMarcandoTodas] = useState(false);
   const [marcandoChave, setMarcandoChave] = useState<string | null>(null);
 

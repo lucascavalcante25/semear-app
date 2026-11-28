@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { obterPreferenciasNotificacao } from "@/modules/notificacoes/api";
 import { verificarSuportePush } from "@/modules/notificacoes/push";
 
@@ -12,7 +12,7 @@ export type StatusPushLembrete = {
 };
 
 export function usePushLembretePendente(): StatusPushLembrete {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [status, setStatus] = useState<StatusPushLembrete>({
     carregando: true,
     mostrarLembrete: false,

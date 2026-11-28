@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { listarEscalas } from "@/modules/escalas/api";
 import {
   agruparEscalasPorCulto,
@@ -34,7 +34,7 @@ function filtrarMinhasEscalasFuturas(grupos: GrupoEscalasCulto[], nomeUsuario?: 
 }
 
 export function DestaqueMinhasEscalas() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [carregando, setCarregando] = useState(true);
   const [grupos, setGrupos] = useState<GrupoEscalasCulto[]>([]);
 

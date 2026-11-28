@@ -74,7 +74,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { useYoutubeMiniPlayer } from "@/contexts/YoutubeMiniPlayerContext";
 import { canWrite } from "@/auth/permissions";
 import {
@@ -553,7 +553,7 @@ function SortableCartaoLouvor(props: SortableCartaoLouvorProps) {
 }
 
 export default function PaginaLouvores() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const podeCadastrar = canWrite(user, "/louvores");
   const { abrir: abrirYoutube } = useYoutubeMiniPlayer();
 

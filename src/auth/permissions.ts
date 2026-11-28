@@ -231,11 +231,12 @@ const parseStringsPermissao = (items: string[]): ModulePermission[] => {
   for (const item of items) {
     const colonIdx = item.indexOf(":");
     if (colonIdx >= 0) {
-      const module = item.slice(0, colonIdx) as ModuleKey;
+      const nomeModulo = item.slice(0, colonIdx);
+      const module = nomeModulo as ModuleKey;
       const access = item.slice(colonIdx + 1).toUpperCase() as AccessLevel;
       if (MODULES.includes(module) && (access === "READ" || access === "WRITE")) {
         result.push({ module, access });
-      } else if ((module === "avisos" || module === "informativos") && (access === "READ" || access === "WRITE")) {
+      } else if ((nomeModulo === "avisos" || nomeModulo === "informativos") && (access === "READ" || access === "WRITE")) {
         result.push({ module: "comunicados", access });
       }
     }
@@ -295,17 +296,20 @@ const parsePermissoes = (user: UserAccess | null | undefined): ModulePermission[
   const raw = user.modules;
   if (!raw) return [];
 
-  const items = Array.isArray(raw) ? raw : String(raw).split(",").map((s) => String(s).trim()).filter(Boolean);
+  const items: string[] = (Array.isArray(raw) ? raw.flat().map(String) : String(raw).split(","))
+    .map((s) => s.trim())
+    .filter(Boolean);
   const result: ModulePermission[] = [];
 
   for (const item of items) {
     const colonIdx = item.indexOf(":");
     if (colonIdx >= 0) {
-      const module = item.slice(0, colonIdx) as ModuleKey;
+      const nomeModulo = item.slice(0, colonIdx);
+      const module = nomeModulo as ModuleKey;
       const access = item.slice(colonIdx + 1).toUpperCase() as AccessLevel;
       if (MODULES.includes(module) && (access === "READ" || access === "WRITE")) {
         result.push({ module, access });
-      } else if ((module === "avisos" || module === "informativos") && (access === "READ" || access === "WRITE")) {
+      } else if ((nomeModulo === "avisos" || nomeModulo === "informativos") && (access === "READ" || access === "WRITE")) {
         result.push({ module: "comunicados", access });
       }
     } else {

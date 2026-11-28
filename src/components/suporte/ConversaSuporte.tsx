@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { TEXTO_SUPORTE } from "@/lib/plataforma";
-import { usarPollingInteligente } from "@/hooks/use-polling-inteligente";
+import { usePollingInteligente } from "@/hooks/use-polling-inteligente";
 import type { SolicitacaoSuporte, SolicitacaoSuporteMensagem, StatusSolicitacaoSuporte } from "@/modules/suporte/api";
 
 const INTERVALO_POLLING_VISIVEL_MS = 20_000;
@@ -141,7 +141,7 @@ export function ConversaSuporte({
     };
   }, [buscarAtualizacao, onSincronizar, onAtualizacaoRemota, visao]);
 
-  usarPollingInteligente({
+  usePollingInteligente({
     ativo: !!buscarAtualizacao,
     aoAtualizar: () => void sincronizarRef.current?.(),
     intervaloVisivelMs: INTERVALO_POLLING_VISIVEL_MS,

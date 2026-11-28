@@ -12,11 +12,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
 import { confirmarComunicado, listarComunicadosPendentesLogin, LABEL_TIPO, type ComunicadoDTO } from "@/modules/comunicados/api";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { resolverUrlApi } from "@/modules/api/client";
 
 export function ModalInformativoLogin() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [fila, setFila] = useState<ComunicadoDTO[]>([]);
   const [indice, setIndice] = useState(0);
   const [carregando, setCarregando] = useState(false);

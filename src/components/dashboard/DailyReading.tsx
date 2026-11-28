@@ -5,7 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { formatarData, type TrechoLeitura } from "@/data/daily-reading";
 import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import {
   alternarProgressoLeitura,
@@ -92,7 +92,7 @@ function ItemLeitura({ leitura, concluida, aoMarcar }: ItemLeituraProps) {
 }
 
 export function LeituraDiaria() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const { configuracao } = useIgrejaConfiguracao();
   const dataInicioPlano = configuracao?.dataInicioPlanoLeitura;
   const userId = obterIdUsuario(user?.id);

@@ -13,7 +13,7 @@ import {
   CalendarDays,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canAccess, podeAcessarSuporte } from "@/auth/permissions";
 
 type VarianteCor = "primary" | "secondary";
@@ -44,7 +44,7 @@ const acoes: Array<{
 ];
 
 export function AcoesRapidas() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const acoesVisiveis = acoes.filter((acao) => {
     if (acao.suporteOnly) return podeAcessarSuporte(user);
     return canAccess(user, acao.path);

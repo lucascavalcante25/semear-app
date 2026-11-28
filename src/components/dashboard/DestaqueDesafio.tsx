@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ChevronRight, Flag, Users } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canAccess } from "@/auth/permissions";
 import { listarDesafios } from "@/modules/desafios/api";
 import { escolherDesafioEmDestaque } from "@/modules/desafios/modelos";
@@ -11,7 +11,7 @@ import type { DesafioLeitura } from "@/modules/desafios/types";
 
 export function DestaqueDesafio() {
   const navigate = useNavigate();
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const podeVer = canAccess(user, "/desafios");
   const [desafio, setDesafio] = useState<DesafioLeitura | null>(null);
 

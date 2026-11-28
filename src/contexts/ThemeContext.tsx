@@ -70,10 +70,10 @@ export function ProvedorTema({ children }: { children: React.ReactNode }) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
-export function usarTema() {
+export function useTema() {
   const context = useContext(ThemeContext);
   if (!context) {
-    throw new Error("usarTema deve ser usado dentro de ProvedorTema.");
+    throw new Error("useTema deve ser usado dentro de ProvedorTema.");
   }
   return context;
 }

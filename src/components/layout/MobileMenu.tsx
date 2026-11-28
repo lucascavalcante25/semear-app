@@ -2,10 +2,10 @@ import { Link, useLocation } from "react-router-dom";
 import { LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canAccess, canWrite, podeAcessarSuporte, usuarioEhSuperAdmin } from "@/auth/permissions";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
-import { usarNotificacoes } from "@/contexts/NotificationsContext";
+import { useNotificacoes } from "@/contexts/NotificationsContext";
 import { BadgeNotificacaoMenu } from "@/components/layout/BadgeNotificacaoMenu";
 import { gruposMenuNavegacao } from "@/components/layout/menu-navegacao";
 
@@ -15,8 +15,8 @@ interface MenuMobileProps {
 
 export function MenuMobile({ onClose }: MenuMobileProps) {
   const location = useLocation();
-  const { user } = usarAutenticacao();
-  const { notificacoes } = usarNotificacoes();
+  const { user } = useAutenticacao();
+  const { notificacoes } = useNotificacoes();
   const badgeSuporte = notificacoes.filter((n) => n.tipo === "SUPORTE").length;
   const { nomeExibicao, subtituloExibicao, logoUrl } = useIgrejaConfiguracao();
 

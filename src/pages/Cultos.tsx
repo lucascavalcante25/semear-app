@@ -57,7 +57,7 @@ import {
   Share2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canAccess, canWrite } from "@/auth/permissions";
 import { ModalResumoCulto } from "@/components/cultos/ModalResumoCulto";
 import { ModalCompartilharCulto } from "@/components/cultos/ModalCompartilharCulto";
@@ -224,7 +224,7 @@ function SeletorMembro({
 }
 
 export default function Cultos() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [searchParams, setSearchParams] = useSearchParams();
   const podeEditar = canWrite(user, "/cultos");
   /** Para montar a lista do culto basta ler o repertório; a gravação exige WRITE em cultos. */

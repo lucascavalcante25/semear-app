@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { podeGerenciarCampanhas } from "@/auth/permissions";
 import { cn } from "@/lib/utils";
 import { gerarPayloadPix, labelTipoChave } from "@/lib/pix-payload";
@@ -105,7 +105,7 @@ function FormCampanha({
 
 export default function PaginaOfertar() {
   const { pix, nomeExibicao } = useIgrejaConfiguracao();
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const podeGerenciar = podeGerenciarCampanhas(user);
   const [campanhas, setCampanhas] = useState<CampanhaOferta[]>([]);
   const [campanhaId, setCampanhaId] = useState<number | null>(null);

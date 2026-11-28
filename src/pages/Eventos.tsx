@@ -54,7 +54,7 @@ import {
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import { resolverUrlApi } from "@/modules/api/client";
 import { podeGerenciarEventos } from "@/auth/permissions";
@@ -160,7 +160,7 @@ function BannerEventoCard({ imagemUrl, titulo }: { imagemUrl?: string | null; ti
 export default function Eventos() {
   const [searchParams] = useSearchParams();
   const eventoIdParam = searchParams.get("eventoId");
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const { nomeExibicao } = useIgrejaConfiguracao();
   const userId = user?.id ? Number(user.id) : undefined;
   const podeEditar = podeGerenciarEventos(user);

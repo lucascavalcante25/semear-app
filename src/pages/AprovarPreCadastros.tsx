@@ -34,8 +34,8 @@ import {
   type ModuleKey,
   type Role,
 } from "@/auth/permissions";
-import { usarAutenticacao } from "@/contexts/AuthContext";
-import { usarNotificacoes } from "@/contexts/NotificationsContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
+import { useNotificacoes } from "@/contexts/NotificationsContext";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -59,8 +59,8 @@ const PERFIS_APROVACAO: Role[] = [
 ];
 
 export default function AprovarPreCadastros() {
-  const { user } = usarAutenticacao();
-  const { refreshNotificacoes } = usarNotificacoes();
+  const { user } = useAutenticacao();
+  const { refreshNotificacoes } = useNotificacoes();
   const navigate = useNavigate();
   const [lista, setLista] = useState<PreCadastroCompleto[]>([]);
   const [detalhe, setDetalhe] = useState<PreCadastroCompleto | null>(null);

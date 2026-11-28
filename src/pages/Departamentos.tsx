@@ -28,7 +28,7 @@ import {
 import { Building2, Loader2, Plus, Search, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canWrite } from "@/auth/permissions";
 import { listarMembros, type MembroApi } from "@/modules/members/api";
 import {
@@ -109,7 +109,7 @@ const alterarTipoDepartamento = (
 };
 
 export default function Departamentos() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const podeEditar = canWrite(user, "/departamentos");
   const [lista, setLista] = useState<DepartamentoDTO[]>([]);
   const [carregando, setCarregando] = useState(true);

@@ -11,7 +11,7 @@ type OpcoesPolling = {
  * Polling adaptativo: mais rápido com aba visível, mais lento em background.
  * Atualiza imediatamente ao retornar o foco.
  */
-export function usarPollingInteligente({
+export function usePollingInteligente({
   ativo,
   aoAtualizar,
   intervaloVisivelMs,

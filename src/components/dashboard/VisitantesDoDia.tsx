@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { listarVisitantesDoDia, type VisitanteApp } from "@/modules/visitors/api";
 import { Link } from "react-router-dom";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canAccess } from "@/auth/permissions";
 
 function ItemVisitante({ visitante }: { visitante: VisitanteApp }) {
@@ -24,7 +24,7 @@ function ItemVisitante({ visitante }: { visitante: VisitanteApp }) {
 }
 
 export function VisitantesDoDia() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [lista, setLista] = useState<VisitanteApp[]>([]);
   const [carregando, setCarregando] = useState(true);
 

@@ -42,7 +42,7 @@ import { ModalResumoCulto, louvorAppDoItem } from "@/components/cultos/ModalResu
 import { ModalCompartilharCulto } from "@/components/cultos/ModalCompartilharCulto";
 import { VisualizadorLetraLouvor } from "@/components/louvores/VisualizadorLetraLouvor";
 import { VisualizadorCifraOnlineLouvor } from "@/components/louvores/VisualizadorCifraOnlineLouvor";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canAccess, canWrite } from "@/auth/permissions";
 import { cn } from "@/lib/utils";
 import type { LouvorApp } from "@/modules/louvores/api";
@@ -213,7 +213,7 @@ function SortableLouvorCard({
 
 export function DestaqueProximoCulto() {
   const navigate = useNavigate();
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const podeVer = canAccess(user, "/cultos");
   const podeEditar = canWrite(user, "/cultos");
   const [culto, setCulto] = useState<CultoAgendaItemDTO | null>(null);

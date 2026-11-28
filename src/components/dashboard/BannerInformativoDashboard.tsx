@@ -4,12 +4,12 @@ import { Bell, ChevronRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { LABEL_TIPO, confirmarComunicado, listarComunicadosBanner, type ComunicadoDTO } from "@/modules/comunicados/api";
 import { resolverUrlApi } from "@/modules/api/client";
 
 export function BannerInformativoDashboard() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [lista, setLista] = useState<ComunicadoDTO[]>([]);
   const [fechados, setFechados] = useState<Set<number>>(new Set());
 

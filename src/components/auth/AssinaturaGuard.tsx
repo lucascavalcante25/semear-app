@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { obterAssinaturaAcesso } from "@/modules/admin/api";
 import { Loader2 } from "lucide-react";
 
@@ -21,7 +21,7 @@ export function limparCacheAssinatura() {
 }
 
 export function GuardAssinatura({ children }: AssinaturaGuardProps) {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const location = useLocation();
   const chaveUsuario = user?.id ?? "";
   const cacheValido = cacheAssinatura && cacheAssinatura.usuario === chaveUsuario ? cacheAssinatura : null;

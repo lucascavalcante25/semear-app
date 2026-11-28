@@ -46,7 +46,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canWrite } from "@/auth/permissions";
 import {
   atualizarVisitante,
@@ -194,7 +194,7 @@ function CartaoVisitante({ visitante, aoEditar, aoExcluir, podeEditar }: CartaoV
 }
 
 export default function Visitantes() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const podeEscreverVisitantes = canWrite(user, "/visitantes");
   const [buscaTexto, setBuscaTexto] = useState("");
   const [visitantes, setVisitantes] = useState<VisitanteApp[]>([]);

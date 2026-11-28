@@ -6,7 +6,7 @@ import { obterVersiculoDoDia, type Versiculo } from "@/data/verses";
 import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { livrosBiblia } from "@/data/bible-books";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import {
   adicionarFavorito,
@@ -19,7 +19,7 @@ import { useNavigate } from "react-router-dom";
 
 export function VersiculoDoDia() {
   const fallbackVerse = obterVersiculoDoDia();
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const { nomeExibicao } = useIgrejaConfiguracao();
   const userId = obterIdUsuario(user?.id);
   const navigate = useNavigate();

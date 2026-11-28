@@ -18,11 +18,11 @@ import {
   Church,
 } from "lucide-react";
 import { toast } from "sonner";
-import { usarNotificacoes } from "@/contexts/NotificationsContext";
+import { useNotificacoes } from "@/contexts/NotificationsContext";
 import { confirmarItemEscala } from "@/modules/escalas/api";
 import { cn } from "@/lib/utils";
 import { usePushLembretePendente } from "@/hooks/use-push-lembrete-pendente";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canAccess } from "@/auth/permissions";
 import {
   marcarNotificacaoComoLida,
@@ -79,9 +79,9 @@ const parseEscalaDaNotificacao = (link?: string) => {
 };
 
 export default function Notificacoes() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const navigate = useNavigate();
-  const { notificacoes, refreshNotificacoes, removerNotificacaoLocal } = usarNotificacoes();
+  const { notificacoes, refreshNotificacoes, removerNotificacaoLocal } = useNotificacoes();
   const { mostrarLembrete: pushPendente, bloqueado: pushBloqueado } = usePushLembretePendente();
   const [confirmando, setConfirmando] = useState<string | null>(null);
   const [marcandoTodas, setMarcandoTodas] = useState(false);

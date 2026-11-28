@@ -56,10 +56,13 @@ const DEMO_USERS: Array<Usuario & { password: string }> = DEMO_CREDENTIALS.map(
 
 const AuthContext = createContext<ValorContextoAutenticacao | undefined>(undefined);
 
+/** Campos que o backend manda em formatos antigos/variados (string CSV ou lista). */
+type CamposLegadosPermissao = { modules?: unknown; permissions?: Usuario["permissions"] };
+
 const normalizarUsuario = (user: Partial<Usuario> | null): Usuario | null => {
   if (!user?.role) return null;
   const role = user.role as Role;
-  const rawModules = (user as any).modules;
+  const rawModules = (user as CamposLegadosPermissao).modules;
   const modules = Array.isArray(rawModules)
     ? rawModules
     : typeof rawModules === "string"
@@ -81,7 +84,7 @@ const normalizarUsuario = (user: Partial<Usuario> | null): Usuario | null => {
     isSuperAdmin,
     authorities,
     modules: modules.length > 0 ? modules : undefined,
-    permissions: (user as any).permissions,
+    permissions: (user as CamposLegadosPermissao).permissions,
     permissoesEfetivas: Array.isArray((user as Usuario).permissoesEfetivas)
       ? (user as Usuario).permissoesEfetivas
       : undefined,
@@ -193,7 +196,7 @@ const mapearContaParaUsuario = (account: RespostaConta): Usuario => {
     isSuperAdmin,
     authorities: account.authorities,
     modules: modulesFromApi.length > 0 ? modulesFromApi : undefined,
-    permissions: (account as any).permissions,
+    permissions: (account as CamposLegadosPermissao).permissions,
     permissoesEfetivas: account.permissoesEfetivas,
     cargoIds: account.cargoIds,
   };
@@ -357,10 +360,10 @@ export function ProvedorAutenticacao({ children }: { children: React.ReactNode }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-export function usarAutenticacao() {
+export function useAutenticacao() {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error("usarAutenticacao deve ser usado dentro de ProvedorAutenticacao.");
+    throw new Error("useAutenticacao deve ser usado dentro de ProvedorAutenticacao.");
   }
   return context;
 }

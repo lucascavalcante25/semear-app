@@ -6,7 +6,7 @@ import { LayoutApp } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { livrosBiblia } from "@/data/bible-books";
 import { cn } from "@/lib/utils";
 import {
@@ -82,7 +82,7 @@ function Medalha({ livro, ativo, onClick }: { livro: LivroJornada; ativo: boolea
 
 export default function PaginaJornada() {
   const navigate = useNavigate();
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [jornada, setJornada] = useState<JornadaBiblia | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [livroAberto, setLivroAberto] = useState<string | null>(null);

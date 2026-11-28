@@ -134,7 +134,7 @@ export default function SolicitarAcesso() {
     setAvisoCep((a) => ({ ...a, [tipo]: undefined }));
     try {
       const resultado = await buscarEnderecoPorCep(digits);
-      if (!resultado.ok) {
+      if (resultado.ok === false) {
         const msg =
           resultado.motivo === "nao_encontrado"
             ? "CEP não encontrado."

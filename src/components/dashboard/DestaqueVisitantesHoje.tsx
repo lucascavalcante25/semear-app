@@ -5,11 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { listarVisitantesDoDia, textoFormaChegada, type VisitanteApp } from "@/modules/visitors/api";
 import { Link } from "react-router-dom";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canAccess } from "@/auth/permissions";
 
 export function DestaqueVisitantesHoje() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [lista, setLista] = useState<VisitanteApp[]>([]);
   const [carregando, setCarregando] = useState(true);
 

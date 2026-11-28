@@ -20,7 +20,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import { usarEhMobile } from "@/hooks/use-mobile";
+import { useEhMobile } from "@/hooks/use-mobile";
 import type { LouvorApp } from "@/modules/louvores/api";
 
 type Props = {
@@ -112,7 +112,7 @@ export function ModalSelecionarLouvoresRepertorio({
   carregando = false,
   onConfirmar,
 }: Props) {
-  const isMobile = usarEhMobile();
+  const isMobile = useEhMobile();
   const [busca, setBusca] = useState("");
   const [marcados, setMarcados] = useState<Set<number>>(new Set());
 

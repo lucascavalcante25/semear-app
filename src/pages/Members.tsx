@@ -67,7 +67,7 @@ import {
 import { BadgesCargos } from "@/components/membros/BadgesCargos";
 import { useCargosIgreja } from "@/hooks/use-cargos-igreja";
 import { membroCombinaBuscaCargos, obterRotulosCargos } from "@/lib/rotulos-cargos";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canAccess, canWrite } from "@/auth/permissions";
 import { toast } from "sonner";
 import { apiParaMascaraData, validarData } from "@/lib/mascara-telefone";
@@ -833,7 +833,7 @@ function FormDependenteEdicao({
 }
 
 export default function Members() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const cargosIgreja = useCargosIgreja();
   const podeEscreverMembros = canWrite(user, "/membros");
   const [modalAberto, setModalAberto] = useState(false);

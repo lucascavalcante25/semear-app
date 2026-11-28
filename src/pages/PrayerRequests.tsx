@@ -11,8 +11,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Heart, Loader2, Plus, Search } from "lucide-react";
-import { usarAutenticacao } from "@/contexts/AuthContext";
-import { usarNotificacoes } from "@/contexts/NotificationsContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
+import { useNotificacoes } from "@/contexts/NotificationsContext";
 import { ModalNovoPedidoOracao } from "@/components/oracao/ModalNovoPedidoOracao";
 import { CardPedidoOracao } from "@/components/oracao/CardPedidoOracao";
 import {
@@ -40,8 +40,8 @@ function ehLideranca(role?: string) {
 }
 
 export default function PedidosOracao() {
-  const { user } = usarAutenticacao();
-  const { refreshNotificacoes } = usarNotificacoes();
+  const { user } = useAutenticacao();
+  const { refreshNotificacoes } = useNotificacoes();
   const [aba, setAba] = useState("mural");
   const [busca, setBusca] = useState("");
   const [modalAberto, setModalAberto] = useState(false);

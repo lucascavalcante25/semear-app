@@ -16,8 +16,8 @@ import {
   publicarNotificacoesNasAbas,
   registrarListenerNotificacoes,
 } from "@/modules/notifications/sync";
-import { usarAutenticacao } from "@/contexts/AuthContext";
-import { usarPollingInteligente } from "@/hooks/use-polling-inteligente";
+import { useAutenticacao } from "@/contexts/AuthContext";
+import { usePollingInteligente } from "@/hooks/use-polling-inteligente";
 import { useLiderAbas } from "@/hooks/use-lider-abas";
 import { iniciarListenerPushSeAtivo } from "@/modules/notificacoes/push";
 
@@ -42,7 +42,7 @@ function pushAtivoNoDispositivo(): boolean {
 }
 
 export function ProvedorNotificacoes({ children }: { children: React.ReactNode }) {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const ehLider = useLiderAbas(CHAVE_LIDER_ABAS);
   const [pendentesCount, setPendentesCount] = useState(0);
   const [pedidosOracaoPendentes, setPedidosOracaoPendentes] = useState(0);
@@ -188,7 +188,7 @@ export function ProvedorNotificacoes({ children }: { children: React.ReactNode }
     return () => navigator.serviceWorker.removeEventListener("message", aoMensagemSw);
   }, [refreshNotificacoes]);
 
-  usarPollingInteligente({
+  usePollingInteligente({
     ativo: !!user && ehLider,
     aoAtualizar: () => void verificarMudancas(),
     intervaloVisivelMs: pushAtivo ? INTERVALO_POLLING_PUSH_VISIVEL_MS : INTERVALO_POLLING_VISIVEL_MS,
@@ -210,10 +210,10 @@ export function ProvedorNotificacoes({ children }: { children: React.ReactNode }
   );
 }
 
-export function usarNotificacoes() {
+export function useNotificacoes() {
   const ctx = useContext(NotificationsContext);
   if (!ctx) {
-    throw new Error("usarNotificacoes deve ser usado dentro de ProvedorNotificacoes");
+    throw new Error("useNotificacoes deve ser usado dentro de ProvedorNotificacoes");
   }
   return ctx;
 }

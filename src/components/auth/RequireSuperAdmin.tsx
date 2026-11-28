@@ -1,9 +1,9 @@
 import { Navigate, useLocation } from "react-router-dom";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { usuarioEhSuperAdmin } from "@/auth/permissions";
 
 export function RequerSuperAdmin({ children }: { children: React.ReactNode }) {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const location = useLocation();
 
   if (!user) {

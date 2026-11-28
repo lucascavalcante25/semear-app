@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ModalResumoEvento } from "@/components/eventos/ModalResumoEvento";
 import { resolverUrlApi } from "@/modules/api/client";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import {
   formatarDataHoraEvento,
@@ -42,7 +42,7 @@ function MiniaturaEvento({ imagemUrl, titulo }: { imagemUrl?: string | null; tit
 }
 
 export function DestaqueEventosProximos() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const { nomeExibicao } = useIgrejaConfiguracao();
   const userId = user?.id ? Number(user.id) : undefined;
   const [lista, setLista] = useState<EventoDTO[]>([]);

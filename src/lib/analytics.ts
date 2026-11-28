@@ -39,7 +39,7 @@ export function inicializarAnalytics(): void {
   if ("requestIdleCallback" in window) {
     window.requestIdleCallback(carregarScript, { timeout: 3500 });
   } else {
-    window.setTimeout(carregarScript, 2000);
+    globalThis.setTimeout(carregarScript, 2000);
   }
 }
 

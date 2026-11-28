@@ -35,7 +35,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { CalendarDays, CheckCircle2, Loader2, Search, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canWrite } from "@/auth/permissions";
 import {
   listarDepartamentos,
@@ -82,7 +82,7 @@ const vazio = (): EscalaDTO => ({
 const idItem = (item: EscalaItemDTO) => item.userId ?? item.membroId;
 
 export default function Escalas() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const podeEditar = canWrite(user, "/escalas");
   const [searchParams, setSearchParams] = useSearchParams();
   const abaParam = searchParams.get("aba");

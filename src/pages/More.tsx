@@ -27,7 +27,7 @@ import {
   IdCard,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { canAccess, canWrite, podeAcessarSuporte, usuarioEhSuperAdmin } from "@/auth/permissions";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 
@@ -86,7 +86,7 @@ function MenuItem({
 }
 
 export default function Mais() {
-  const { logout, user } = usarAutenticacao();
+  const { logout, user } = useAutenticacao();
   const navigate = useNavigate();
   const { nomeExibicao, configuracao, publica } = useIgrejaConfiguracao();
   const descricaoIgreja =

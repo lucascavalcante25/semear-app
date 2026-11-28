@@ -57,8 +57,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { usarAutenticacao } from "@/contexts/AuthContext";
-import { usarNotificacoes } from "@/contexts/NotificationsContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
+import { useNotificacoes } from "@/contexts/NotificationsContext";
 import { canWrite } from "@/auth/permissions";
 import { resolverUrlApi } from "@/modules/api/client";
 import {
@@ -236,8 +236,8 @@ const comunicadoVazio = (): Omit<ComunicadoApp, "id" | "idNum" | "createdAt" | "
 };
 
 export default function Comunicados() {
-  const { user } = usarAutenticacao();
-  const { refreshNotificacoes } = usarNotificacoes();
+  const { user } = useAutenticacao();
+  const { refreshNotificacoes } = useNotificacoes();
   const podeEscrever = canWrite(user, "/comunicados");
   const [buscaTexto, setBuscaTexto] = useState("");
   const [lista, setLista] = useState<ComunicadoApp[]>([]);

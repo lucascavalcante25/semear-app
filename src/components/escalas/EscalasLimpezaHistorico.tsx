@@ -22,7 +22,7 @@ import {
 import { Eye, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import type { EscalaDTO } from "@/modules/escalas/api";
 import {
   excluirLoteLimpeza,
@@ -51,7 +51,7 @@ type Props = {
 };
 
 export function EscalasLimpezaHistorico({ onRecarregar }: Props) {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [lotes, setLotes] = useState<EscalaLimpezaLoteDTO[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [verChave, setVerChave] = useState<string | null>(null);

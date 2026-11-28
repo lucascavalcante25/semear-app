@@ -395,8 +395,8 @@ export default function Landing() {
       return () => window.cancelIdleCallback(id);
     }
 
-    const timer = window.setTimeout(carregarPlano, 2500);
-    return () => window.clearTimeout(timer);
+    const timer = globalThis.setTimeout(carregarPlano, 2500);
+    return () => globalThis.clearTimeout(timer);
   }, []);
 
   const mudarSlide = (proximo: number) => {

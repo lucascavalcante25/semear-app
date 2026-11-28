@@ -184,7 +184,7 @@ function configurarListenerForeground() {
         tag,
         renotify: false,
         data: { url, notificationId, tipo },
-      });
+      } as NotificationOptions & { renotify?: boolean });
     });
   });
 }

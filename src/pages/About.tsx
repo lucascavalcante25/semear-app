@@ -51,7 +51,7 @@ export default function Sobre() {
         <div className="text-center pt-4">
           <CreditoEmpresa />
           <p className="text-xs text-muted-foreground mt-2">
-            {PLATAFORMA.contato.telefoneExibicao} · {PLATAFORMA.contato.email}
+            {MARCA.contato.telefoneExibicao} · {MARCA.contato.email}
           </p>
         </div>
       </div>

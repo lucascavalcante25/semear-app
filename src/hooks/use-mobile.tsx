@@ -7,7 +7,7 @@ function detectarMobile() {
   return window.innerWidth < MOBILE_BREAKPOINT;
 }
 
-export function usarEhMobile() {
+export function useEhMobile() {
   const [isMobile, setIsMobile] = React.useState<boolean | undefined>(detectarMobile);
 
   React.useEffect(() => {

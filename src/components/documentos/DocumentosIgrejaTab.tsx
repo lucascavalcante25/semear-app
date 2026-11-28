@@ -230,7 +230,7 @@ export function DocumentosIgrejaTab() {
   const salvarEdicao = async () => {
     if (!editando) return;
     const errosVal = validarFormDocumento(
-      { ...formEdicao, arquivo: null },
+      { ...formEdicao, dataValidade: "", arquivo: null },
       true,
     );
     setErrosEdicao(errosVal);

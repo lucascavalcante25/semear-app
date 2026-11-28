@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AvatarCropperModal } from "@/components/avatar/AvatarCropperModal";
 import { Settings as SettingsIcon, Camera, Loader2, Search } from "lucide-react";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import {
   obterConta,
   atualizarConta,
@@ -24,7 +24,7 @@ import { PushPreferenciasCard } from "@/components/notificacoes/PushPreferencias
 
 export default function Settings() {
   const { pathname } = useLocation();
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const avatarUrl = useAvatarUrlCurrentUser();
   const [conta, setConta] = useState<ContaDTO | null>(null);
   const [carregando, setCarregando] = useState(true);

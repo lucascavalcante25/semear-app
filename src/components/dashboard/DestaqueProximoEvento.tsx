@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ModalResumoEvento, podeInscreverEvento } from "@/components/eventos/ModalResumoEvento";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import { canAccess } from "@/auth/permissions";
 import { resolverUrlApi } from "@/modules/api/client";
@@ -32,7 +32,7 @@ const labelDiaRelativo = (iso?: string | null) => {
 };
 
 export function DestaqueProximoEvento() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const { nomeExibicao } = useIgrejaConfiguracao();
   const podeVer = canAccess(user, "/eventos");
   const userId = user?.id ? Number(user.id) : undefined;

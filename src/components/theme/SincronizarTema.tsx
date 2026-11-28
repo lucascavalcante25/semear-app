@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { usarAutenticacao } from "@/contexts/AuthContext";
-import { usarTema } from "@/contexts/ThemeContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
+import { useTema } from "@/contexts/ThemeContext";
 import { limparCoresIgreja } from "@/lib/cores-igreja";
 import { CHAVE_TEMA_PLATAFORMA } from "@/lib/plataforma";
 import { isRotaIgreja, isRotaPublica, isRotaSuperAdmin } from "@/lib/rotas-app";
@@ -16,8 +16,8 @@ const CHAVE_TEMA_APP = "semear.tema";
  */
 export function SincronizarTema() {
   const { pathname } = useLocation();
-  const { user } = usarAutenticacao();
-  const { setTheme } = usarTema();
+  const { user } = useAutenticacao();
+  const { setTheme } = useTema();
 
   useEffect(() => {
     if (isRotaPublica(pathname)) {

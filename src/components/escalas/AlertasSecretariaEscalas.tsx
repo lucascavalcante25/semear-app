@@ -8,10 +8,10 @@ import {
   type EscalaAlertaSecretariaDTO,
 } from "@/modules/escalas/automacao-api";
 import { canWrite } from "@/auth/permissions";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 
 export function AlertasSecretariaEscalas() {
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const [alertas, setAlertas] = useState<EscalaAlertaSecretariaDTO[]>([]);
 
   useEffect(() => {

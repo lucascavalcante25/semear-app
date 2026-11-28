@@ -41,7 +41,7 @@ import { requisicaoApi } from "@/modules/api/client";
 import { marcarCapituloNaJornada } from "@/modules/jornada/api";
 import { ModalImagemVersiculo } from "@/components/biblia/ModalImagemVersiculo";
 import { textoParaImagem } from "@/lib/imagem-versiculo";
-import { usarAutenticacao } from "@/contexts/AuthContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
 import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import {
   adicionarFavorito,
@@ -187,7 +187,7 @@ function CartaoLivro({
 
 export default function Biblia() {
   const [searchParams] = useSearchParams();
-  const { user } = usarAutenticacao();
+  const { user } = useAutenticacao();
   const { nomeExibicao } = useIgrejaConfiguracao();
   const userId = obterIdUsuario(user?.id);
   const [buscaLivro, setBuscaLivro] = useState("");

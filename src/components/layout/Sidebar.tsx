@@ -1,8 +1,8 @@
 import { Link, useLocation } from "react-router-dom";
 import { Heart, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { usarAutenticacao } from "@/contexts/AuthContext";
-import { usarNotificacoes } from "@/contexts/NotificationsContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
+import { useNotificacoes } from "@/contexts/NotificationsContext";
 import { canAccess, canWrite, podeAcessarSuporte, usuarioEhSuperAdmin } from "@/auth/permissions";
 import { PixOfertaBloco } from "@/components/pix/PixOferta";
 import { BadgeNotificacaoMenu } from "@/components/layout/BadgeNotificacaoMenu";
@@ -10,8 +10,8 @@ import { gruposMenuNavegacao } from "@/components/layout/menu-navegacao";
 
 export function BarraLateral() {
   const location = useLocation();
-  const { user } = usarAutenticacao();
-  const { notificacoes } = usarNotificacoes();
+  const { user } = useAutenticacao();
+  const { notificacoes } = useNotificacoes();
   const badgeSuporte = notificacoes.filter((n) => n.tipo === "SUPORTE").length;
 
   const filtrarItem = (item: (typeof gruposMenuNavegacao)[0]["items"][0]) => {

@@ -17,14 +17,14 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { usarAutenticacao } from "@/contexts/AuthContext";
-import { usarTema } from "@/contexts/ThemeContext";
-import { usarEhMobile } from "@/hooks/use-mobile";
+import { useAutenticacao } from "@/contexts/AuthContext";
+import { useTema } from "@/contexts/ThemeContext";
+import { useEhMobile } from "@/hooks/use-mobile";
 import { MARCA, PLATAFORMA } from "@/lib/plataforma";
 import { useTituloDocumento } from "@/hooks/use-titulo-documento";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
-import { usarNotificacoesSuperAdmin } from "@/hooks/use-notificacoes-super-admin";
+import { useNotificacoesSuperAdmin } from "@/hooks/use-notificacoes-super-admin";
 import { BadgeNotificacaoMenu } from "@/components/layout/BadgeNotificacaoMenu";
 
 const menuItems = [
@@ -49,8 +49,8 @@ function MenuLateral({
   badgeSuporte: number;
 }) {
   const location = useLocation();
-  const { logout } = usarAutenticacao();
-  const { theme, setTheme } = usarTema();
+  const { logout } = useAutenticacao();
+  const { theme, setTheme } = useTema();
   const navigate = useNavigate();
 
   return (
@@ -125,9 +125,9 @@ function MenuLateral({
 }
 
 export function LayoutSuperAdmin({ children }: { children: React.ReactNode }) {
-  const isMobile = usarEhMobile();
+  const isMobile = useEhMobile();
   const [menuAberto, setMenuAberto] = useState(false);
-  const { badgeSolicitacoes, badgeSuporte, temAlgumaNotificacao } = usarNotificacoesSuperAdmin();
+  const { badgeSolicitacoes, badgeSuporte, temAlgumaNotificacao } = useNotificacoesSuperAdmin();
   useTituloDocumento({ area: "plataforma" });
 
   return (

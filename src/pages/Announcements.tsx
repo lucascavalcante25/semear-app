@@ -52,8 +52,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { usarAutenticacao } from "@/contexts/AuthContext";
-import { usarNotificacoes } from "@/contexts/NotificationsContext";
+import { useAutenticacao } from "@/contexts/AuthContext";
+import { useNotificacoes } from "@/contexts/NotificationsContext";
 import { canWrite } from "@/auth/permissions";
 import {
   criarAviso,
@@ -165,8 +165,8 @@ function CartaoAviso({ aviso, aoEditar, aoExcluir, podeEditar }: CartaoAvisoProp
 }
 
 export default function PaginaAvisos() {
-  const { user } = usarAutenticacao();
-  const { refreshNotificacoes } = usarNotificacoes();
+  const { user } = useAutenticacao();
+  const { refreshNotificacoes } = useNotificacoes();
   const podeEscreverAvisos = canWrite(user, "/avisos");
   const [buscaTexto, setBuscaTexto] = useState("");
   const [avisos, setAvisos] = useState<AvisoApp[]>([]);
