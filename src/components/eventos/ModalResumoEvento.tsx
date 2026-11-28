@@ -1,3 +1,4 @@
+import { ImagemInteira } from "@/components/eventos/ImagemInteira";
 import { useState } from "react";
 import { Calendar, ExternalLink, Loader2, MapPin, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -106,14 +107,7 @@ export function ModalResumoEvento({ evento, aberto, onFechar, nomeIgreja, onAtua
       >
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {bannerSrc && !erroBanner ? (
-            <div className="aspect-[16/7] w-full overflow-hidden bg-muted">
-              <img
-                src={bannerSrc}
-                alt={evento.titulo}
-                className="h-full w-full object-cover"
-                onError={() => setErroBanner(true)}
-              />
-            </div>
+            <ImagemInteira src={bannerSrc} alt={evento.titulo} className="max-h-[60dvh] aspect-[4/5] sm:aspect-[16/10]" onError={() => setErroBanner(true)} />
           ) : (
             <div className="relative overflow-hidden bg-gradient-to-br from-olive/90 via-olive to-olive/80 px-4 pb-4 pt-5 text-white">
               <DialogHeader className="relative space-y-1 pr-8 text-left">

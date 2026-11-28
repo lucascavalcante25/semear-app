@@ -1,3 +1,5 @@
+import { ImagemInteira } from "@/components/eventos/ImagemInteira";
+import { reduzirImagem } from "@/lib/reduzir-imagem";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { LayoutApp } from "@/components/layout";
@@ -35,7 +37,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { DatePicker } from "@/components/ui/date-picker";
-import { AvatarCropperModal } from "@/components/avatar/AvatarCropperModal";
 import { ConfigNotificacaoForm } from "@/components/notificacoes/ConfigNotificacaoForm";
 import { configNotificacaoPadrao } from "@/modules/notificacoes/config-types";
 import { ModalRelatorioInscritosEvento } from "@/components/eventos/ModalRelatorioInscritosEvento";
@@ -92,7 +93,6 @@ type FormEvento = EventoDTO & { horaInicio?: string; horaFim?: string; horaPrazo
 
 const CATEGORIAS = Object.keys(LABEL_CATEGORIA_EVENTO) as CategoriaEvento[];
 const STATUS_LIST = Object.keys(LABEL_STATUS_EVENTO) as StatusEvento[];
-const PROPORCAO_BANNER = 16 / 7;
 
 const vazio = (): FormEvento => ({
   titulo: "",
@@ -154,17 +154,7 @@ function BannerEventoCard({ imagemUrl, titulo }: { imagemUrl?: string | null; ti
   }, [imagemUrl]);
 
   if (!imagemUrl || erro || !srcFinal) return null;
-  return (
-    <div className="aspect-[16/7] w-full overflow-hidden bg-muted">
-      <img
-        key={srcFinal}
-        src={srcFinal}
-        alt={titulo}
-        className="h-full w-full object-cover"
-        onError={() => setErro(true)}
-      />
-    </div>
-  );
+  return <ImagemInteira key={srcFinal} src={srcFinal} alt={titulo} className="aspect-[16/9]" onError={() => setErro(true)} />;
 }
 
 export default function Eventos() {
@@ -202,14 +192,10 @@ export default function Eventos() {
   const [bannerArquivo, setBannerArquivo] = useState<File | null>(null);
   const [bannerPreviewLocal, setBannerPreviewLocal] = useState<string | null>(null);
   const [removerBanner, setRemoverBanner] = useState(false);
-  const [cropperBannerAberto, setCropperBannerAberto] = useState(false);
-  const [imagemBannerParaRecortar, setImagemBannerParaRecortar] = useState<string | null>(null);
 
   const resetBanner = useCallback(() => {
     setBannerArquivo(null);
     setRemoverBanner(false);
-    setImagemBannerParaRecortar(null);
-    setCropperBannerAberto(false);
     setBannerPreviewLocal((atual) => {
       if (atual) URL.revokeObjectURL(atual);
       return null;
@@ -365,13 +351,9 @@ export default function Eventos() {
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      setImagemBannerParaRecortar(reader.result as string);
-      setCropperBannerAberto(true);
-    };
-    reader.readAsDataURL(arquivo);
+    // A imagem vai inteira (flyer em pé, quadrado ou deitado); só reduz se for muito grande.
     e.target.value = "";
+    void reduzirImagem(arquivo).then(handleConfirmarBannerRecortado);
   };
 
   const handleConfirmarBannerRecortado = async (arquivo: File) => {
@@ -381,7 +363,6 @@ export default function Eventos() {
     });
     setBannerArquivo(arquivo);
     setRemoverBanner(false);
-    setImagemBannerParaRecortar(null);
   };
 
   const handleRemoverBanner = () => {
@@ -812,9 +793,7 @@ export default function Eventos() {
                     />
                     {previewBanner ? (
                       <div className="space-y-2">
-                        <div className="aspect-[16/7] w-full overflow-hidden rounded-lg border bg-muted">
-                          <img src={previewBanner} alt="Banner do evento" className="h-full w-full object-cover" />
-                        </div>
+                        <ImagemInteira src={previewBanner} alt="Banner do evento" className="aspect-[16/9] rounded-lg border" />
                         <div className="flex flex-wrap gap-2">
                           <Button
                             type="button"
@@ -840,7 +819,7 @@ export default function Eventos() {
                     ) : (
                       <div className="rounded-lg border border-dashed p-4 text-center space-y-3">
                         <p className="text-sm text-muted-foreground">
-                          Escolha uma foto do celular ou do computador. Você poderá ajustar o enquadramento antes de salvar.
+                          Escolha uma foto ou flyer do celular ou do computador. A imagem é usada inteira, sem cortes.
                         </p>
                         <Button
                           type="button"
@@ -855,23 +834,6 @@ export default function Eventos() {
                       </div>
                     )}
                   </div>
-                  <AvatarCropperModal
-                    open={cropperBannerAberto}
-                    onOpenChange={(aberto) => {
-                      setCropperBannerAberto(aberto);
-                      if (!aberto) setImagemBannerParaRecortar(null);
-                    }}
-                    imageSrc={imagemBannerParaRecortar}
-                    onConfirm={handleConfirmarBannerRecortado}
-                    title="Ajustar banner do evento"
-                    description="Posicione a imagem dentro da área destacada. O banner aparece no topo do card do evento."
-                    confirmLabel="Usar este banner"
-                    outputFileName="banner-evento.jpg"
-                    hint="Arraste para posicionar e use o zoom. A proporção segue o card do evento (16:7)."
-                    showAppPreview
-                    formatoRecorte="banner"
-                    aspectRatio={PROPORCAO_BANNER}
-                  />
                   <div className="space-y-2">
                     <Label>Link externo</Label>
                     <Input

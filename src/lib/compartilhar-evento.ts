@@ -19,10 +19,39 @@ export function linkCompartilharEvento(eventoId: number): string {
   return `${api}/api/public/eventos/${eventoId}/compartilhar`;
 }
 
+const DIAS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+const MESES = [
+  "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+  "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+];
+
+/** "Sábado, 28 de novembro, às 18h30" (horário de Brasília). */
+export function formatarDataPorExtenso(dataIso?: string | null): string {
+  if (!dataIso) return "";
+  const d = new Date(dataIso);
+  if (Number.isNaN(d.getTime())) return "";
+  const partes = Object.fromEntries(
+    new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    })
+      .formatToParts(d)
+      .map((p) => [p.type, p.value]),
+  );
+  const local = new Date(Number(partes.year), Number(partes.month) - 1, Number(partes.day));
+  const minutos = partes.minute === "00" ? "" : partes.minute;
+  return `${DIAS[local.getDay()]}, ${Number(partes.day)} de ${MESES[local.getMonth()]}, às ${Number(partes.hour)}h${minutos}`;
+}
+
 /**
- * Convite WhatsApp.
- * Obs.: o WhatsApp não permite mascarar URL com texto clicável ("Ir para o App").
- * Por isso usamos um rótulo claro + link curto, e deixamos a prévia OG mostrar a imagem.
+ * Convite para o WhatsApp: texto limpo, sem *negrito* (aparece cru na caixa de texto)
+ * e sem emoji (o link wa.me corrompe alguns emojis e eles chegam como "�").
+ * A foto vem da prévia do link (og:image da página /e/{id}).
  */
 export function montarTextoCompartilhamentoEvento(
   evento: EventoDTO,
@@ -30,34 +59,22 @@ export function montarTextoCompartilhamentoEvento(
 ): string {
   if (!evento.id) return "";
 
-  const linhas: string[] = [];
-  linhas.push(`*${evento.titulo.trim()}*`);
+  const linhas: string[] = [evento.titulo.trim().toUpperCase(), ""];
 
-  const meta: string[] = [];
+  const quando = formatarDataPorExtenso(evento.dataInicio);
+  if (quando) linhas.push(quando);
   const igreja = opcoes?.nomeIgreja?.trim();
-  if (igreja) meta.push(igreja);
-  if (evento.dataInicio) meta.push(formatarDataHoraEvento(evento.dataInicio));
-  if (evento.local?.trim()) meta.push(evento.local.trim());
-  if (meta.length) {
-    linhas.push(meta.join(" · "));
-  }
+  if (igreja) linhas.push(igreja);
+  if (evento.local?.trim()) linhas.push(evento.local.trim());
 
-  linhas.push("");
+  let situacao = "";
+  if (evento.status === "CANCELADO") situacao = "Este evento foi cancelado.";
+  else if (evento.status === "ENCERRADO") situacao = "Evento encerrado.";
+  else if (evento.lotado) situacao = "Vagas esgotadas no momento.";
+  else if (evento.inscricoesAbertas && !evento.inscricoesEncerradas) situacao = "Inscrições abertas pelo app.";
+  if (situacao) linhas.push("", situacao);
 
-  if (evento.status === "CANCELADO") {
-    linhas.push("Este evento foi cancelado.");
-  } else if (evento.status === "ENCERRADO") {
-    linhas.push("Evento encerrado.");
-  } else if (evento.inscricoesAbertas && !evento.inscricoesEncerradas && !evento.lotado) {
-    linhas.push("Inscrições abertas pelo app.");
-  } else if (evento.lotado) {
-    linhas.push("Evento lotado no momento.");
-  }
-
-  linhas.push("");
-  linhas.push("👉 Ir para o app");
-  linhas.push(linkCompartilharEvento(evento.id));
-
+  linhas.push("", "Veja os detalhes no app:", linkCompartilharEvento(evento.id));
   return linhas.join("\n");
 }
 

@@ -6,6 +6,7 @@ import br.com.semear.domain.enumeration.StatusEvento;
 import br.com.semear.repository.EventoBannerRepository;
 import br.com.semear.repository.EventoRepository;
 import br.com.semear.service.EventoService;
+import br.com.semear.service.ImagemPreviaLink;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -40,8 +41,8 @@ public class PublicEventoCompartilharResource {
     private final EventoBannerRepository eventoBannerRepository;
     private final JHipsterProperties jHipsterProperties;
 
-    /** URL pública da API (Render). Necessária quando a página é acessada via proxy da Vercel. */
-    @Value("${semear.public-api-url:https://semear-api-pl65.onrender.com}")
+    /** URL pública da API (Contabo). Necessária quando a página é acessada via proxy da Vercel. */
+    @Value("${semear.public-api-url:https://minha-igreja-digital.duckdns.org}")
     private String publicApiUrl;
 
     public PublicEventoCompartilharResource(
@@ -77,7 +78,8 @@ public class PublicEventoCompartilharResource {
         // a prévia em cache e só rebusca quando o banner realmente muda.
         Instant bannerAtualizadoEm = temBanner ? eventoBannerRepository.findAtualizadoEmByEventoId(id) : null;
         long versaoBanner = bannerAtualizadoEm != null ? bannerAtualizadoEm.getEpochSecond() : 0;
-        String imagemUrl = temBanner ? apiBase + "/api/public/eventos/" + id + "/banner?v=" + versaoBanner : "";
+        // Versão 1200x630 com o flyer inteiro: o WhatsApp não corta mais o topo e a base.
+        String imagemUrl = temBanner ? apiBase + "/api/public/eventos/" + id + "/banner-previa?v=" + versaoBanner : "";
 
         Igreja igreja = evento.getIgreja();
         String nomeIgreja = igreja != null
@@ -196,6 +198,29 @@ public class PublicEventoCompartilharResource {
                     .contentType(MediaType.parseMediaType(banner.contentType()))
                     .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
                     .body(banner.bytes())
+            )
+            .orElse(ResponseEntity.notFound().build());
+    }
+
+    /** Imagem da prévia do link (og:image), 1200x630 com a imagem inteira; cai para o original se não der para converter. */
+    @GetMapping("/{id}/banner-previa")
+    public ResponseEntity<byte[]> bannerPrevia(@PathVariable Long id) {
+        return eventoService
+            .obterBanner(id)
+            .map(banner ->
+                ImagemPreviaLink.montar(banner.bytes())
+                    .map(jpeg ->
+                        ResponseEntity.ok()
+                            .contentType(MediaType.IMAGE_JPEG)
+                            .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
+                            .body(jpeg)
+                    )
+                    .orElseGet(() ->
+                        ResponseEntity.ok()
+                            .contentType(MediaType.parseMediaType(banner.contentType()))
+                            .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
+                            .body(banner.bytes())
+                    )
             )
             .orElse(ResponseEntity.notFound().build());
     }
