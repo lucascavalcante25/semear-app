@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { useSearchParams } from "react-router-dom";
 import { LayoutApp } from "@/components/layout";
+import { montarCultoAvulso } from "@/lib/culto-avulso";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,6 +49,7 @@ import {
   Check,
   ChevronsUpDown,
   Share2,
+  CalendarPlus,
 } from "lucide-react";
 import { toast } from "sonner";
 import { usarAutenticacao } from "@/contexts/AuthContext";
@@ -228,6 +230,9 @@ export default function Cultos() {
   const podeMontarLouvoresNoCulto = podeEditar && podeVerLouvores;
 
   const [aba, setAba] = useState("agenda");
+  const [avulsoAberto, setAvulsoAberto] = useState(false);
+  const [avulso, setAvulso] = useState({ nome: "", data: "", horario: "19:00" });
+  const [salvandoAvulso, setSalvandoAvulso] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [salvandoModelos, setSalvandoModelos] = useState(false);
   const [modelos, setModelos] = useState<CultoModeloDTO[]>([]);
@@ -622,6 +627,31 @@ export default function Cultos() {
     }
   };
 
+  /** Culto numa data só (ex.: Culto de Mulheres no sábado 28/11), sem repetir toda semana. */
+  const criarCultoAvulso = async () => {
+    if (!avulso.nome.trim() || !avulso.data || !avulso.horario) {
+      toast.error("Informe nome, data e horário.");
+      return;
+    }
+    setSalvandoAvulso(true);
+    try {
+      const atuais = modelosProntos ? modelos : ((await listarModelosCulto()) ?? []);
+      const novo = montarCultoAvulso(avulso);
+      const salvos = await salvarModelosCulto([...atuais, novo]);
+      if (modelosProntos) setModelos(salvos ?? []);
+      const agenda = await listarAgendaCultos();
+      setProximos(agenda?.proximos ?? []);
+      setPassados(agenda?.passados ?? []);
+      toast.success("Culto cadastrado. Ele já aparece em Próximos.");
+      setAvulsoAberto(false);
+      setAvulso({ nome: "", data: "", horario: "19:00" });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível cadastrar o culto.");
+    } finally {
+      setSalvandoAvulso(false);
+    }
+  };
+
   const aplicarModeloPadrao = () => {
     const portaria = deptosPortariaRecep.find((d) => d.nome.toLowerCase().includes("portaria"));
     const recepcao = deptosPortariaRecep.find((d) => d.nome.toLowerCase().includes("recep"));
@@ -739,7 +769,7 @@ export default function Cultos() {
               </Button>
             )}
             <Badge variant="outline" className="text-[10px] whitespace-nowrap">
-              {item.tipo === "EXTRAORDINARIO" ? "Extra" : "Recorrente"}
+              {item.tipo === "EXTRAORDINARIO" ? "Avulso" : "Recorrente"}
             </Badge>
             {item.temEscalaGerada && (
               <Badge variant="secondary" className="text-[10px]">
@@ -831,15 +861,78 @@ export default function Cultos() {
   return (
     <LayoutApp>
       <div className="space-y-4 min-w-0 px-0">
-        <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
-            <Church className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" />
-            Culto
-          </h1>
-          <p className="text-muted-foreground text-xs sm:text-sm mt-0.5">
-            Cultos recorrentes e extraordinários, mensagem, louvores e responsáveis.
-          </p>
+        <div className="flex min-w-0 items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
+              <Church className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" />
+              Culto
+            </h1>
+            <p className="text-muted-foreground text-xs sm:text-sm mt-0.5">
+              Cultos semanais e em datas avulsas, mensagem, louvores e responsáveis.
+            </p>
+          </div>
+          {podeEditar && (
+            <Button size="sm" className="shrink-0 gap-1.5" onClick={() => setAvulsoAberto(true)}>
+              <CalendarPlus className="h-4 w-4" />
+              Culto avulso
+            </Button>
+          )}
         </div>
+
+        <Dialog open={avulsoAberto} onOpenChange={setAvulsoAberto}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Culto em data avulsa</DialogTitle>
+              <DialogDescription>
+                Para cultos que acontecem numa data específica, como um culto de mulheres, de jovens ou de
+                ação de graças. Ele não se repete nas outras semanas.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="avulso-nome">Nome do culto</Label>
+                <Input
+                  id="avulso-nome"
+                  placeholder="Culto de Mulheres"
+                  value={avulso.nome}
+                  onChange={(e) => setAvulso((a) => ({ ...a, nome: e.target.value }))}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="avulso-data">Data</Label>
+                  <Input
+                    id="avulso-data"
+                    type="date"
+                    value={avulso.data}
+                    onChange={(e) => setAvulso((a) => ({ ...a, data: e.target.value }))}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="avulso-hora">Horário</Label>
+                  <Input
+                    id="avulso-hora"
+                    type="time"
+                    value={avulso.horario}
+                    onChange={(e) => setAvulso((a) => ({ ...a, horario: e.target.value }))}
+                  />
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Depois de salvar, toque no culto em Próximos para colocar pregador, louvores e responsáveis.
+              </p>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setAvulsoAberto(false)}>
+                Cancelar
+              </Button>
+              <Button onClick={() => void criarCultoAvulso()} disabled={salvandoAvulso}>
+                {salvandoAvulso && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Cadastrar culto
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {carregando ? (
           <div className="flex justify-center py-16">
@@ -900,7 +993,7 @@ export default function Cultos() {
                     <div className="min-w-0">
                       <CardTitle className="text-base">Modelos de culto</CardTitle>
                       <p className="text-sm text-muted-foreground mt-1">
-                        Recorrentes (Domingo, Terça…) e extraordinários. Usados nas Escalas.
+                        Semanais (Domingo, Terça…) e em datas avulsas. Usados nas Escalas.
                       </p>
                     </div>
                     <div className="flex gap-2 shrink-0 flex-wrap w-full sm:w-auto">
@@ -957,8 +1050,8 @@ export default function Cultos() {
                               >
                                 <SelectTrigger><SelectValue /></SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="RECORRENTE">Recorrente</SelectItem>
-                                  <SelectItem value="EXTRAORDINARIO">Extraordinário</SelectItem>
+                                  <SelectItem value="RECORRENTE">Semanal / alternado</SelectItem>
+                                  <SelectItem value="EXTRAORDINARIO">Data avulsa (uma vez só)</SelectItem>
                                 </SelectContent>
                               </Select>
                             </div>

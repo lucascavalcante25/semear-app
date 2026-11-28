@@ -59,7 +59,7 @@ export function montarTextoCompartilhamentoEvento(
 ): string {
   if (!evento.id) return "";
 
-  const linhas: string[] = [evento.titulo.trim().toUpperCase(), ""];
+  const linhas: string[] = [evento.titulo.trim(), ""];
 
   const quando = formatarDataPorExtenso(evento.dataInicio);
   if (quando) linhas.push(quando);

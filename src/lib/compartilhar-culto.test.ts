@@ -85,3 +85,16 @@ describe("montarMensagemCultoWhatsApp", () => {
     expect(texto).toContain("Limpeza da semana: Ana");
   });
 });
+
+describe("compartilhar culto — texto limpo", () => {
+  it("não usa asteriscos nem emoji", () => {
+    const texto = montarMensagemCultoWhatsApp(
+      { nome: "Culto de Mulheres", data: "2026-11-28", horario: "18:30", responsaveis: [], louvores: [] } as never,
+      { pregador: false, louvores: false, portaria: false, recepcao: false, limpeza: false } as never,
+      "https://minha-igreja-digital-app.vercel.app",
+    );
+    expect(texto.includes("*")).toBe(false);
+    expect(/\p{Extended_Pictographic}/u.test(texto)).toBe(false);
+    expect(texto.split("\n")[0]).toBe("Culto de Mulheres");
+  });
+});

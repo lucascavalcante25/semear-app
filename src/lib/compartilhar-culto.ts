@@ -66,24 +66,28 @@ export function urlAppSemear(): string {
   return "https://minha-igreja-digital-app.vercel.app";
 }
 
+/**
+ * Mensagem do culto para o WhatsApp: texto limpo, sem *negrito* (aparece cru na caixa
+ * de texto do WhatsApp Web) e sem emoji (o link wa.me corrompe alguns e eles viram "�").
+ */
 export function montarMensagemCultoWhatsApp(
   item: CultoAgendaItemDTO,
   opcoes: OpcoesCompartilharCulto,
   urlApp: string = urlAppSemear(),
 ): string {
   const linhas: string[] = [];
-  linhas.push(`🙏 *${item.nome.trim() || "Culto"}*`);
+  linhas.push(item.nome.trim() || "Culto");
   linhas.push("");
-  linhas.push(`📅 *Quando:* ${formatarDataCultoWhatsApp(item.data)} às ${formatarHorarioCulto(item.horario)}`);
+  linhas.push(`${formatarDataCultoWhatsApp(item.data)} às ${formatarHorarioCulto(item.horario)}`);
 
   if (opcoes.pregador && item.pregador?.trim()) {
-    linhas.push(`🎤 *Pregador:* ${item.pregador.trim()}`);
+    linhas.push(`Pregador: ${item.pregador.trim()}`);
   }
 
   if (opcoes.louvores && (item.louvores?.length ?? 0) > 0) {
     const ordenados = ordenarLouvoresCulto(item.louvores);
     linhas.push("");
-    linhas.push("🎵 *Louvores:*");
+    linhas.push("Louvores:");
     ordenados.forEach((l, i) => {
       linhas.push(linhaLouvor(l, i + 1));
     });
@@ -94,18 +98,17 @@ export function montarMensagemCultoWhatsApp(
   const limpeza = opcoes.limpeza ? nomeResponsavel(item, "LIMPEZA") : null;
   if (portaria || recepcao || limpeza) {
     linhas.push("");
-    linhas.push("👥 *Equipe:*");
-    if (portaria) linhas.push(`🚪 Portaria: ${portaria}`);
-    if (recepcao) linhas.push(`🤝 Recepção: ${recepcao}`);
-    if (limpeza) linhas.push(`🧹 Limpeza da semana: ${limpeza}`);
+    linhas.push("Equipe:");
+    if (portaria) linhas.push(`Portaria: ${portaria}`);
+    if (recepcao) linhas.push(`Recepção: ${recepcao}`);
+    if (limpeza) linhas.push(`Limpeza da semana: ${limpeza}`);
   }
 
   linhas.push("");
-  linhas.push("Você é bem-vindo(a)! ✨");
+  linhas.push("Você é bem-vindo(a)!");
   linhas.push("");
-  linhas.push("—");
-  linhas.push("📱 _Compartilhado pelo app Semear — Minha Igreja Digital_");
-  linhas.push(`🔗 ${urlApp}`);
+  linhas.push("Compartilhado pelo app Semear — Minha Igreja Digital");
+  linhas.push(urlApp);
   return linhas.join("\n");
 }
 

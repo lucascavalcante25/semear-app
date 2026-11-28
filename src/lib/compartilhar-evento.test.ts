@@ -23,7 +23,7 @@ describe("compartilhar evento — WhatsApp", () => {
       { nomeIgreja: "Comunidade Ev. Semear" },
     );
     const linhas = texto.split("\n");
-    expect(linhas[0]).toBe("CULTO DE MULHERES");
+    expect(linhas[0]).toBe("Culto de Mulheres");
     expect(linhas).toContain("Sábado, 28 de novembro, às 18h30");
     expect(linhas).toContain("Comunidade Ev. Semear");
     expect(linhas).toContain("Inscrições abertas pelo app.");
