@@ -6,6 +6,7 @@ import br.com.semear.repository.NotificacaoUsuarioRepository;
 import br.com.semear.service.PushNotificationService;
 import br.com.semear.service.dto.NotificacaoPersistidaDTO;
 import br.com.semear.service.dto.PushConfigPublicaDTO;
+import br.com.semear.service.dto.PushDiagnosticoDTO;
 import br.com.semear.service.dto.PushDispositivoRegistroDTO;
 import br.com.semear.service.dto.UsuarioPreferenciaNotificacaoDTO;
 import br.com.semear.web.rest.errors.BadRequestAlertException;
@@ -70,6 +71,12 @@ public class NotificacaoPushResource {
     public ResponseEntity<UsuarioPreferenciaNotificacaoDTO> atualizarPreferencias(@RequestBody UsuarioPreferenciaNotificacaoDTO dto) {
         LOG.info("[PUSH] PUT /preferencias — pushAtivo={}", dto.getPushAtivo());
         return ResponseEntity.ok(pushNotificationService.atualizarPreferencias(dto));
+    }
+
+    /** Teste do próprio usuário: sempre liberado, só envia para os aparelhos dele. */
+    @PostMapping("/push/diagnostico")
+    public ResponseEntity<PushDiagnosticoDTO> diagnosticar() {
+        return ResponseEntity.ok(pushNotificationService.diagnosticarParaUsuarioAtual());
     }
 
     @PostMapping("/teste/me")

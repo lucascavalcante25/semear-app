@@ -11,6 +11,7 @@ import br.com.semear.repository.NotificacaoUsuarioRepository;
 import br.com.semear.repository.UsuarioDispositivoPushRepository;
 import br.com.semear.repository.UsuarioPreferenciaNotificacaoRepository;
 import br.com.semear.service.dto.PushConfigPublicaDTO;
+import br.com.semear.service.dto.PushDiagnosticoDTO;
 import br.com.semear.service.dto.PushDispositivoRegistroDTO;
 import br.com.semear.service.dto.UsuarioPreferenciaNotificacaoDTO;
 import br.com.semear.service.util.VersiculoDoDiaUtils;
@@ -64,7 +65,7 @@ public class PushNotificationService {
     @Transactional(readOnly = true)
     public PushConfigPublicaDTO obterConfigPublica() {
         PushConfigPublicaDTO dto = new PushConfigPublicaDTO();
-        dto.setDisponivel(pushProperties.isOperational());
+        dto.setDisponivel(pushProperties.isOperational() && firebaseInicializado());
         dto.setVapidPublicKey(pushProperties.getVapidPublicKey());
         dto.setFirebaseProjectId(pushProperties.getFirebaseProjectId());
         return dto;
@@ -72,6 +73,80 @@ public class PushNotificationService {
 
     public boolean isEnabled() {
         return pushProperties.isOperational();
+    }
+
+    /** O Admin SDK só sobe se a service account foi lida; sem ela nenhum push sai. */
+    public boolean firebaseInicializado() {
+        return !FirebaseApp.getApps().isEmpty();
+    }
+
+    /**
+     * Envia um push de teste só para o usuário logado (ignora horário silencioso) e
+     * devolve o ponto exato da falha, para diagnosticar sem acesso aos logs.
+     */
+    @Transactional
+    public PushDiagnosticoDTO diagnosticarParaUsuarioAtual() {
+        User user = tenantService.getUsuarioAtual();
+        Igreja igreja = tenantService.getIgrejaAtual();
+        boolean habilitado = pushProperties.isOperational();
+        boolean firebase = firebaseInicializado();
+        UsuarioPreferenciaNotificacao pref = preferenciaRepository.findByUserIdAndIgrejaId(user.getId(), igreja.getId()).orElse(null);
+        boolean pushAtivo = pref != null && Boolean.TRUE.equals(pref.getPushAtivo());
+        List<UsuarioDispositivoPush> dispositivos = dispositivoRepository.findByUserIdAndIgrejaIdAndAtivoTrue(user.getId(), igreja.getId());
+
+        String erro = null;
+        boolean enviado = false;
+        if (!habilitado) {
+            erro = "Push desligado no servidor (SEMEAR_PUSH_ENABLED / projeto Firebase / service account).";
+        } else if (!firebase) {
+            erro = "Firebase não inicializou no servidor: o arquivo da service account não foi encontrado ou é inválido.";
+        } else if (dispositivos.isEmpty()) {
+            erro = "Este usuário não tem celular registrado. Ative \"Notificações no celular\" neste aparelho.";
+        } else {
+            for (UsuarioDispositivoPush dispositivo : dispositivos) {
+                try {
+                    enviarFcmDireto(
+                        dispositivo.getToken(),
+                        "Teste de notificação",
+                        "Se você está vendo isto, as notificações estão funcionando.",
+                        "/configuracoes",
+                        "PUSH_TESTE"
+                    );
+                    dispositivo.setUltimoUso(Instant.now());
+                    enviado = true;
+                } catch (FirebaseMessagingException e) {
+                    erro = descreverErroFcm(e);
+                    if (tokenInvalido(e)) {
+                        dispositivo.setAtivo(false);
+                        dispositivo.setDesativadoEm(Instant.now());
+                    }
+                    dispositivo.setAtualizadoEm(Instant.now());
+                } catch (RuntimeException e) {
+                    erro = e.getMessage();
+                }
+            }
+            dispositivoRepository.saveAll(dispositivos);
+            if (enviado) {
+                erro = null;
+            }
+        }
+        LOG.info("[PUSH] Diagnóstico userId={} habilitado={} firebase={} dispositivos={} enviado={} erro={}",
+            user.getId(), habilitado, firebase, dispositivos.size(), enviado, erro);
+        return new PushDiagnosticoDTO(habilitado, firebase, pushAtivo, dispositivos.size(), enviado, erro);
+    }
+
+    private String descreverErroFcm(FirebaseMessagingException e) {
+        MessagingErrorCode code = e.getMessagingErrorCode();
+        if (code == MessagingErrorCode.UNREGISTERED || code == MessagingErrorCode.INVALID_ARGUMENT) {
+            return "O registro deste celular expirou. Desligue e ligue \"Notificações no celular\" de novo.";
+        }
+        if (code == MessagingErrorCode.SENDER_ID_MISMATCH) {
+            return "O celular foi registrado em outro projeto Firebase (VITE_FIREBASE_* diferente do servidor).";
+        }
+        if (code == MessagingErrorCode.THIRD_PARTY_AUTH_ERROR) {
+            return "Credencial Web Push recusada (chave VAPID / APNs). Confira o Cloud Messaging no Firebase.";
+        }
+        return "Firebase recusou o envio: " + (code != null ? code.name() : e.getMessage());
     }
 
     /**
@@ -105,6 +180,9 @@ public class PushNotificationService {
                     dispositivo.setDesativadoEm(Instant.now());
                     dispositivo.setAtualizadoEm(Instant.now());
                 }
+                LOG.warn("[PUSH] Falha ao enviar código de recuperação — userId={}, erro={}", user.getId(), e.getMessage());
+            } catch (RuntimeException e) {
+                ultimoErro = e.getMessage();
                 LOG.warn("[PUSH] Falha ao enviar código de recuperação — userId={}, erro={}", user.getId(), e.getMessage());
             }
         }
@@ -345,6 +423,9 @@ public class PushNotificationService {
                     LOG.info("Token push inválido desativado para usuário {}", user.getId());
                 }
                 LOG.warn("[PUSH] FCM falhou — userId={}, dispositivoId={}, erro={}", user.getId(), dispositivo.getId(), e.getMessage());
+            } catch (RuntimeException e) {
+                ultimoErro = e.getMessage();
+                LOG.warn("[PUSH] Envio falhou — userId={}, dispositivoId={}, erro={}", user.getId(), dispositivo.getId(), e.getMessage());
             }
         }
         dispositivoRepository.saveAll(dispositivos);

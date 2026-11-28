@@ -257,10 +257,12 @@ public class AdminMonitoramentoService {
         servicos.add(
             new ServicoStatusDTO(
                 "Push (Firebase)",
-                pushHabilitado ? "UP" : "DISABLED",
-                pushHabilitado
-                    ? dto.getDispositivosPushAtivos() + " dispositivo(s) ativo(s)"
-                    : "Desabilitado — ative via SEMEAR_PUSH_ENABLED"
+                !pushHabilitado ? "DISABLED" : com.google.firebase.FirebaseApp.getApps().isEmpty() ? "DOWN" : "UP",
+                !pushHabilitado
+                    ? "Desabilitado — ative via SEMEAR_PUSH_ENABLED"
+                    : com.google.firebase.FirebaseApp.getApps().isEmpty()
+                        ? "Firebase não inicializado — confira a service account no servidor"
+                        : dto.getDispositivosPushAtivos() + " dispositivo(s) ativo(s)"
             )
         );
         dto.setServicos(servicos);

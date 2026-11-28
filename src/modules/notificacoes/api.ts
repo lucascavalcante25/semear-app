@@ -74,3 +74,17 @@ export async function enviarVersiculoDoDiaTeste(): Promise<void> {
 export async function dispararJobVersiculoDoDiaDev(): Promise<void> {
   await requisicaoApi("/api/notificacoes/dev/disparar-versiculo-dia", { method: "POST", auth: true });
 }
+
+export type PushDiagnostico = {
+  pushHabilitadoNoServidor: boolean;
+  firebaseInicializado: boolean;
+  pushAtivoNasPreferencias: boolean;
+  dispositivosAtivos: number;
+  enviado: boolean;
+  erro: string | null;
+};
+
+/** Envia um push de teste só para os aparelhos do usuário logado e diz onde falhou. */
+export async function diagnosticarPush(): Promise<PushDiagnostico> {
+  return requisicaoApi<PushDiagnostico>("/api/notificacoes/push/diagnostico", { method: "POST", auth: true });
+}

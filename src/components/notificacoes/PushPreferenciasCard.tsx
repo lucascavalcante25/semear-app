@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
-import { Bell, CheckCircle2, Loader2 } from "lucide-react";
+import { Bell, CheckCircle2, Loader2, Send } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { resumirDiagnosticoPush, type ResumoDiagnosticoPush } from "@/lib/diagnostico-push";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
   atualizarPreferenciasNotificacao,
+  diagnosticarPush,
   obterPreferenciasNotificacao,
   type PreferenciasNotificacao,
 } from "@/modules/notificacoes/api";
@@ -49,6 +52,24 @@ export function PushPreferenciasCard() {
   const [campoSalvando, setCampoSalvando] = useState<CampoPreferencia | null>(null);
   const [mensagemStatus, setMensagemStatus] = useState<string | null>(null);
   const [prefs, setPrefs] = useState<PreferenciasNotificacao>({});
+  const [testando, setTestando] = useState(false);
+  const [resultadoTeste, setResultadoTeste] = useState<ResumoDiagnosticoPush | null>(null);
+
+  const testarNoCelular = async () => {
+    setTestando(true);
+    setResultadoTeste(null);
+    try {
+      setResultadoTeste(resumirDiagnosticoPush(await diagnosticarPush()));
+    } catch (e) {
+      setResultadoTeste({
+        ok: false,
+        titulo: "Não foi possível testar",
+        detalhe: e instanceof Error ? e.message : "Erro ao falar com o servidor.",
+      });
+    } finally {
+      setTestando(false);
+    }
+  };
 
   useEffect(() => {
     const carregar = async () => {
@@ -256,6 +277,32 @@ export function PushPreferenciasCard() {
                 />
               </div>
             ))}
+            <div className="space-y-2 pl-3">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-1.5"
+                disabled={testando || salvando}
+                onClick={() => void testarNoCelular()}
+              >
+                {testando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                Testar no meu celular
+              </Button>
+              {resultadoTeste && (
+                <div
+                  role="status"
+                  className={
+                    resultadoTeste.ok
+                      ? "rounded-md border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
+                      : "rounded-md border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
+                  }
+                >
+                  <p className="font-semibold">{resultadoTeste.titulo}</p>
+                  <p className="mt-0.5">{resultadoTeste.detalhe}</p>
+                </div>
+              )}
+            </div>
             {prefs.devocionalAtivo && (
               <div className="flex items-center justify-between gap-4 pl-3">
                 <div className="min-w-0 flex-1">
