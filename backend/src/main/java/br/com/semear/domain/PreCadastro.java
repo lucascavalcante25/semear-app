@@ -4,6 +4,7 @@ import br.com.semear.domain.enumeration.PerfilAcesso;
 import br.com.semear.domain.enumeration.Sexo;
 import br.com.semear.domain.enumeration.StatusCadastro;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serializable;
@@ -33,8 +34,8 @@ public class PreCadastro implements Serializable {
     @Column(name = "nome_completo", nullable = false)
     private String nomeCompleto;
 
-    @NotNull
-    @Column(name = "email", nullable = false, unique = true)
+    /** Opcional no pedido de acesso; a pessoa completa depois. */
+    @Column(name = "email", unique = true)
     private String email;
 
     @NotNull
@@ -54,9 +55,8 @@ public class PreCadastro implements Serializable {
     @Column(name = "cpf", nullable = false, unique = true)
     private String cpf;
 
-    @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "sexo", nullable = false)
+    @Column(name = "sexo")
     private Sexo sexo;
 
     @NotNull
@@ -67,8 +67,10 @@ public class PreCadastro implements Serializable {
     @Column(name = "login", nullable = false, unique = true)
     private String login;
 
+    /** Recebida no cadastro e guardada já criptografada; nunca volta nas respostas da API. */
     @NotNull
     @Size(min = 8)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(name = "senha", nullable = false)
     private String senha;
 

@@ -23,6 +23,8 @@ public interface PreCadastroRepository extends JpaRepository<PreCadastro, Long> 
     Optional<PreCadastro> findOneByCpf(String cpf);
     Optional<PreCadastro> findOneByLogin(String login);
 
+    org.springframework.data.domain.Page<PreCadastro> findByIgrejaId(Long igrejaId, org.springframework.data.domain.Pageable pageable);
+
     List<PreCadastro> findByStatusIn(List<StatusCadastro> statuses);
 
     List<PreCadastro> findByIgrejaIdAndStatusIn(Long igrejaId, List<StatusCadastro> statuses);

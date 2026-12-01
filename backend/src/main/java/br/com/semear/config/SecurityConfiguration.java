@@ -52,6 +52,7 @@ public class SecurityConfiguration {
                     .requestMatchers(mvc.pattern("/api/account/reset-password/init")).permitAll()
                     .requestMatchers(mvc.pattern("/api/account/reset-password/finish")).permitAll()
                     .requestMatchers(mvc.pattern(HttpMethod.POST, "/api/pre-cadastros")).permitAll()
+                    .requestMatchers(mvc.pattern(HttpMethod.POST, "/api/pre-cadastros/status")).permitAll()
                     .requestMatchers(mvc.pattern(HttpMethod.POST, "/api/solicitacoes-acesso")).permitAll()
                     .requestMatchers(mvc.pattern("/api/recuperacao-senha/**")).permitAll()
                     .requestMatchers(mvc.pattern(HttpMethod.GET, "/api/igreja-configuracao/publica")).permitAll()

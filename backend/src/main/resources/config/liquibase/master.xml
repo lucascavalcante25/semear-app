@@ -145,4 +145,5 @@
     <include file="config/liquibase/changelog/20261127000001_remove_como_estou.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261128000001_responsavel_culto_nome_livre.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261201000001_dependentes_sem_igreja.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261201000002_pre_cadastro_enxuto.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

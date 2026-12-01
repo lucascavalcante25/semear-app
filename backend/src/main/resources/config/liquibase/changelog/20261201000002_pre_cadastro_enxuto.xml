@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Pedido de acesso enxuto: e-mail e sexo passam a ser completados depois, já dentro do app. -->
+    <changeSet id="20261201000002-1" author="semear">
+        <dropNotNullConstraint tableName="pre_cadastro" columnName="email" columnDataType="varchar(255)"/>
+        <dropNotNullConstraint tableName="pre_cadastro" columnName="sexo" columnDataType="varchar(255)"/>
+    </changeSet>
+</databaseChangeLog>

@@ -31,6 +31,17 @@ public class AccountUpdateDTO implements Serializable {
     @Size(max = 50)
     private String phone;
 
+    /** Opcional: preenchido no "Complete seu cadastro". */
+    private br.com.semear.domain.enumeration.Sexo sexo;
+
+    public br.com.semear.domain.enumeration.Sexo getSexo() {
+        return sexo;
+    }
+
+    public void setSexo(br.com.semear.domain.enumeration.Sexo sexo) {
+        this.sexo = sexo;
+    }
+
     @Size(max = 50)
     private String phoneSecondary;
 

@@ -192,7 +192,8 @@ public class AccountResource {
             userDTO.getCidade(),
             userDTO.getEstado(),
             userDTO.getCep(),
-            userDTO.getBirthDate()
+            userDTO.getBirthDate(),
+            userDTO.getSexo()
         );
     }
 

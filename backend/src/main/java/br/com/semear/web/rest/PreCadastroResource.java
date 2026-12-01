@@ -14,6 +14,11 @@ import br.com.semear.security.AuthoritiesConstants;
 import br.com.semear.service.PreCadastroService;
 import br.com.semear.service.TenantService;
 import br.com.semear.service.util.NomePessoaUtils;
+import br.com.semear.service.util.PossivelDuplicadoUtils;
+import br.com.semear.service.util.SenhaHashUtils;
+import br.com.semear.domain.User;
+import java.util.Map;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import br.com.semear.web.rest.vm.AprovarPreCadastroVM;
 import br.com.semear.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
@@ -61,6 +66,10 @@ public class PreCadastroResource {
     private final EnderecoRepository enderecoRepository;
     private final IgrejaRepository igrejaRepository;
     private final TenantService tenantService;
+    private final PasswordEncoder passwordEncoder;
+
+    /** Perfis que analisam pedidos de acesso. */
+    private static final String GESTAO = "hasAnyAuthority('ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_ADMIN_IGREJA', 'ROLE_PASTOR', 'ROLE_COPASTOR', 'ROLE_SECRETARIA')";
 
     public PreCadastroResource(
         PreCadastroRepository preCadastroRepository,
@@ -68,8 +77,10 @@ public class PreCadastroResource {
         UserRepository userRepository,
         EnderecoRepository enderecoRepository,
         IgrejaRepository igrejaRepository,
-        TenantService tenantService
+        TenantService tenantService,
+        PasswordEncoder passwordEncoder
     ) {
+        this.passwordEncoder = passwordEncoder;
         this.preCadastroRepository = preCadastroRepository;
         this.preCadastroService = preCadastroService;
         this.userRepository = userRepository;
@@ -91,9 +102,7 @@ public class PreCadastroResource {
         if (preCadastro.getId() != null) {
             throw new BadRequestAlertException("A new preCadastro cannot already have an ID", ENTITY_NAME, "idexists");
         }
-        if (StringUtils.isNotBlank(preCadastro.getEmail())) {
-            preCadastro.setEmail(preCadastro.getEmail().trim().toLowerCase());
-        }
+        preCadastro.setEmail(StringUtils.isNotBlank(preCadastro.getEmail()) ? preCadastro.getEmail().trim().toLowerCase() : null);
         if (StringUtils.isNotBlank(preCadastro.getCpf())) {
             preCadastro.setCpf(preCadastro.getCpf().replaceAll("\\D", ""));
         }
@@ -102,12 +111,20 @@ public class PreCadastroResource {
         }
         normalizarNomesPreCadastro(preCadastro);
 
-        // Se já existe usuário (já aprovado em algum momento), não faz sentido criar pré-cadastro de novo.
+        // Login é o CPF. Se já existe conta com ele, a pessoa só precisa entrar (ou recuperar a senha).
         if (preCadastro.getLogin() != null && userRepository.findOneByLogin(preCadastro.getLogin()).isPresent()) {
-            throw new BadRequestAlertException("Você já possui acesso. Faça login.", ENTITY_NAME, "userexists");
+            throw new BadRequestAlertException(
+                "Este CPF já tem conta no app. Entre com seu CPF e senha ou use \"Esqueci minha senha\". Se não foi você quem criou, fale com a secretaria da igreja.",
+                ENTITY_NAME,
+                "userexists"
+            );
         }
         if (preCadastro.getEmail() != null && userRepository.findOneByEmailIgnoreCase(preCadastro.getEmail()).isPresent()) {
-            throw new BadRequestAlertException("Você já possui acesso. Faça login.", ENTITY_NAME, "userexists");
+            throw new BadRequestAlertException(
+                "Este e-mail já está em uso por outra conta. Use outro e-mail ou deixe o campo em branco.",
+                ENTITY_NAME,
+                "emailexists"
+            );
         }
 
         // Se já existe pré-cadastro, decide conforme status (permite reenviar se foi REJEITADO).
@@ -136,7 +153,7 @@ public class PreCadastroResource {
                 atual.setSexo(preCadastro.getSexo());
                 atual.setDataNascimento(preCadastro.getDataNascimento());
                 atual.setLogin(preCadastro.getLogin());
-                atual.setSenha(preCadastro.getSenha());
+                atual.setSenha(criptografar(preCadastro.getSenha()));
                 atual.setObservacoes(preCadastro.getObservacoes());
                 atual.setReceberNotificacoes(Boolean.TRUE.equals(preCadastro.getReceberNotificacoes()));
                 atual.setPushToken(preCadastro.getPushToken());
@@ -185,6 +202,7 @@ public class PreCadastroResource {
             preCadastro.setReceberNotificacoes(false);
         }
         preCadastro.setIgreja(resolverIgreja(preCadastro));
+        preCadastro.setSenha(criptografar(preCadastro.getSenha()));
         if (preCadastro.getCriadoEm() == null) {
             preCadastro.setCriadoEm(Instant.now());
         }
@@ -220,6 +238,7 @@ public class PreCadastroResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
+    @PreAuthorize(GESTAO)
     public ResponseEntity<PreCadastro> updatePreCadastro(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody PreCadastro preCadastro
@@ -232,9 +251,12 @@ public class PreCadastroResource {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
 
-        if (!preCadastroRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
-        }
+        PreCadastro existente = preCadastroRepository
+            .findById(id)
+            .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        tenantService.validarMesmaIgreja(existente.getIgreja());
+        preCadastro.setIgreja(existente.getIgreja());
+        preCadastro.setSenha(existente.getSenha());
 
         normalizarNomesPreCadastro(preCadastro);
         preCadastro = preCadastroRepository.save(preCadastro);
@@ -255,6 +277,7 @@ public class PreCadastroResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
+    @PreAuthorize(GESTAO)
     public ResponseEntity<PreCadastro> partialUpdatePreCadastro(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody PreCadastro preCadastro
@@ -274,6 +297,7 @@ public class PreCadastroResource {
         Optional<PreCadastro> result = preCadastroRepository
             .findById(preCadastro.getId())
             .map(existingPreCadastro -> {
+                tenantService.validarMesmaIgreja(existingPreCadastro.getIgreja());
                 if (preCadastro.getNomeCompleto() != null) {
                     existingPreCadastro.setNomeCompleto(NomePessoaUtils.formatarNome(preCadastro.getNomeCompleto()));
                 }
@@ -305,7 +329,7 @@ public class PreCadastroResource {
                     existingPreCadastro.setLogin(preCadastro.getLogin());
                 }
                 if (preCadastro.getSenha() != null) {
-                    existingPreCadastro.setSenha(preCadastro.getSenha());
+                    existingPreCadastro.setSenha(criptografar(preCadastro.getSenha()));
                 }
                 if (preCadastro.getPerfilSolicitado() != null) {
                     existingPreCadastro.setPerfilSolicitado(preCadastro.getPerfilSolicitado());
@@ -358,9 +382,13 @@ public class PreCadastroResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of preCadastros in body.
      */
     @GetMapping("")
+    @PreAuthorize(GESTAO)
     public ResponseEntity<List<PreCadastro>> getAllPreCadastros(@org.springdoc.core.annotations.ParameterObject Pageable pageable) {
         LOG.debug("REST request to get a page of PreCadastros");
-        Page<PreCadastro> page = preCadastroRepository.findAll(pageable);
+        // Cada igreja vê só os próprios pedidos; o super admin vê todos.
+        Page<PreCadastro> page = tenantService.isSuperAdmin()
+            ? preCadastroRepository.findAll(pageable)
+            : preCadastroRepository.findByIgrejaId(tenantService.getIgrejaIdAtual(), pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
@@ -372,9 +400,12 @@ public class PreCadastroResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the preCadastro, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id:\\d+}")
+    @PreAuthorize(GESTAO)
     public ResponseEntity<PreCadastro> getPreCadastro(@PathVariable("id") Long id) {
         LOG.debug("REST request to get PreCadastro : {}", id);
-        Optional<PreCadastro> preCadastro = preCadastroRepository.findByIdWithEndereco(id);
+        Optional<PreCadastro> preCadastro = preCadastroRepository
+            .findByIdWithEndereco(id)
+            .filter(p -> tenantService.isSuperAdmin() || pertenceAIgrejaAtual(p));
         return ResponseUtil.wrapOrNotFound(preCadastro);
     }
 
@@ -392,6 +423,74 @@ public class PreCadastroResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, false, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    /**
+     * {@code POST /pre-cadastros/status} : situação do pedido de acesso de um CPF ou e-mail (público).
+     * Devolve só o status, para a tela de login explicar "em análise" ou "recusado".
+     */
+    @PostMapping("/status")
+    public ResponseEntity<Map<String, String>> statusPorIdentificador(@RequestBody Map<String, String> body) {
+        String identificador = body == null ? null : StringUtils.trimToNull(body.get("identificador"));
+        if (identificador == null) {
+            return ResponseEntity.ok(Map.of());
+        }
+        Optional<PreCadastro> encontrado = identificador.contains("@")
+            ? preCadastroRepository.findOneByEmailIgnoreCase(identificador.toLowerCase())
+            : preCadastroRepository.findOneByCpf(identificador.replaceAll("\\D", ""));
+        return ResponseEntity.ok(encontrado.map(p -> Map.of("status", p.getStatus().name())).orElse(Map.of()));
+    }
+
+    /**
+     * {@code GET /pre-cadastros/:id/possiveis-duplicados} : membros da igreja que parecem ser a mesma pessoa
+     * (mesmo nascimento e nome parecido, ou mesmo telefone). Ajuda a não criar conta duplicada.
+     */
+    @GetMapping("/{id}/possiveis-duplicados")
+    @PreAuthorize(GESTAO)
+    public ResponseEntity<List<Map<String, Object>>> possiveisDuplicados(@PathVariable Long id) {
+        PreCadastro pre = preCadastroRepository
+            .findById(id)
+            .orElseThrow(() -> new BadRequestAlertException("Pré-cadastro não encontrado", ENTITY_NAME, "idnotfound"));
+        tenantService.validarMesmaIgreja(pre.getIgreja());
+        if (pre.getIgreja() == null) {
+            return ResponseEntity.ok(List.of());
+        }
+        List<Map<String, Object>> parecidos = userRepository
+            .findAllByIgrejaIdAndActivatedIsTrue(pre.getIgreja().getId())
+            .stream()
+            .filter(u ->
+                PossivelDuplicadoUtils.provavelDuplicado(
+                    pre.getNomeCompleto(),
+                    pre.getDataNascimento(),
+                    pre.getTelefone(),
+                    nomeCompleto(u),
+                    u.getBirthDate(),
+                    u.getPhone()
+                )
+            )
+            .map(u -> Map.<String, Object>of("id", u.getId(), "nome", nomeCompleto(u), "login", u.getLogin()))
+            .toList();
+        return ResponseEntity.ok(parecidos);
+    }
+
+    private static String nomeCompleto(User u) {
+        return ((u.getFirstName() == null ? "" : u.getFirstName()) + " " + (u.getLastName() == null ? "" : u.getLastName())).trim();
+    }
+
+    private boolean pertenceAIgrejaAtual(PreCadastro p) {
+        try {
+            return p.getIgreja() != null && Objects.equals(p.getIgreja().getId(), tenantService.getIgrejaIdAtual());
+        } catch (BadRequestAlertException e) {
+            return false;
+        }
+    }
+
+    /** Guarda a senha do pedido já criptografada (BCrypt), nunca em texto. */
+    private String criptografar(String senha) {
+        if (senha == null || SenhaHashUtils.ehBcrypt(senha)) {
+            return senha;
+        }
+        return passwordEncoder.encode(senha);
     }
 
     private Igreja resolverIgreja(PreCadastro preCadastro) {

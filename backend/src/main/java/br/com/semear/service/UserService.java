@@ -1,5 +1,9 @@
 package br.com.semear.service;
 
+import br.com.semear.domain.enumeration.Sexo;
+
+import br.com.semear.service.util.SenhaHashUtils;
+
 import br.com.semear.config.Constants;
 import br.com.semear.domain.Authority;
 import br.com.semear.domain.User;
@@ -285,15 +289,16 @@ public class UserService {
         if (userRepository.findOneByLogin(userDTO.getLogin().toLowerCase()).isPresent()) {
             throw new UsernameAlreadyUsedException();
         }
-        if (userRepository.findOneByEmailIgnoreCase(userDTO.getEmail()).isPresent()) {
+        if (userDTO.getEmail() != null && userRepository.findOneByEmailIgnoreCase(userDTO.getEmail()).isPresent()) {
             throw new EmailAlreadyUsedException();
         }
         User user = new User();
         user.setLogin(userDTO.getLogin().toLowerCase());
         user.setFirstName(normalizarNome(userDTO.getFirstName()));
         user.setLastName(normalizarNome(userDTO.getLastName()));
-        user.setEmail(userDTO.getEmail().toLowerCase());
-        user.setPassword(passwordEncoder.encode(plainPassword));
+        user.setEmail(userDTO.getEmail() != null ? userDTO.getEmail().toLowerCase() : null);
+        // O pedido de acesso já guarda a senha criptografada; pedidos antigos ainda estão em texto.
+        user.setPassword(SenhaHashUtils.ehBcrypt(plainPassword) ? plainPassword : passwordEncoder.encode(plainPassword));
         user.setLangKey(Constants.DEFAULT_LANGUAGE);
         user.setActivated(true);
         user.setPhone(userDTO.getPhone());
@@ -547,7 +552,8 @@ public class UserService {
         String cidade,
         String estado,
         String cep,
-        LocalDate birthDate
+        LocalDate birthDate,
+        Sexo sexo
     ) {
         SecurityUtils.getCurrentUserLogin()
             .flatMap(userRepository::findOneByLogin)
@@ -571,6 +577,9 @@ public class UserService {
                 user.setEstado(estado);
                 user.setCep(cep);
                 user.setBirthDate(birthDate);
+                if (sexo != null) {
+                    user.setSexo(sexo);
+                }
                 userRepository.save(user);
                 this.clearUserCaches(user);
                 LOG.debug("Changed Information for User: {}", user);
