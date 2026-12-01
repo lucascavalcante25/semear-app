@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { LembretePushSininho } from "@/components/notificacoes/LembretePushSininho";
+import { LembreteCadastroSininho } from "@/components/notificacoes/LembreteCadastroSininho";
 import { useNotificacoes } from "@/contexts/NotificationsContext";
 import { useAutenticacao } from "@/contexts/AuthContext";
 import type { NotificacaoItem } from "@/modules/notifications/api";
@@ -146,6 +147,7 @@ export function PainelSininhoNotificacoes() {
         )}
       </div>
       <DropdownMenuSeparator />
+      <LembreteCadastroSininho />
       <LembretePushSininho />
       {podeVerPreCadastrosPendentes(user?.role) && pendentesCount > 0 && (
         <DropdownMenuItem

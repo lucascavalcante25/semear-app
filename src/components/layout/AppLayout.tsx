@@ -13,6 +13,7 @@ import { BarraLateral } from "./Sidebar";
 import { useEhMobile } from "@/hooks/use-mobile";
 import { ModalInformativoLogin } from "@/components/informativo/ModalInformativoLogin";
 import { ModalAvisoEscalaLogin } from "@/components/escalas/ModalAvisoEscalaLogin";
+import { ModalCompletarCadastro } from "@/components/perfil/ModalCompletarCadastro";
 import { cn } from "@/lib/utils";
 
 type Largura = "padrao" | "ampla";
@@ -76,6 +77,7 @@ function LayoutAppInterno({ children, largura = "padrao" }: LayoutAppProps) {
       <BotaoFlutuanteSuporte />
       <ModalInformativoLogin />
       <ModalAvisoEscalaLogin />
+      <ModalCompletarCadastro />
     </div>
   );
 }

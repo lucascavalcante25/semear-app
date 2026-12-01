@@ -1,4 +1,5 @@
 import { Bell, Menu, LogOut, User, Moon, Sun, IdCard } from "lucide-react";
+import { useCadastroIncompleto } from "@/hooks/use-cadastro-incompleto";
 import { PixOfertaCompacto } from "@/components/pix/PixOferta";
 import { PainelSininhoNotificacoes } from "@/components/notificacoes/PainelSininhoNotificacoes";
 import { usePushLembretePendente } from "@/hooks/use-push-lembrete-pendente";
@@ -51,8 +52,9 @@ export function Cabecalho() {
   const { nomeExibicao, subtituloExibicao, logoUrl } = useIgrejaConfiguracao();
   const { mostrarLembrete: pushPendente } = usePushLembretePendente();
   const podeVerPreCadastros = podeVerPreCadastrosPendentes(user?.role);
+  const { resumo: resumoCadastro } = useCadastroIncompleto();
   const totalBadgeNotificacoes =
-    (podeVerPreCadastros ? pendentesCount : 0) + notificacoes.length;
+    (podeVerPreCadastros ? pendentesCount : 0) + notificacoes.length + (resumoCadastro && !resumoCadastro.completo ? 1 : 0);
   const userInitials = user?.name
     ?.split(" ")
     .map((part) => part.charAt(0))

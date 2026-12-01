@@ -262,13 +262,6 @@ export function ProvedorAutenticacao({ children }: { children: React.ReactNode }
 
     const ehMaster = !identificadorNormalizado.includes("@") && MASTER_CPFS.includes(identificadorNormalizado);
 
-    if (!ehMaster) {
-      const statusCadastro = await obterStatusCadastroPorIdentificador(identificadorNormalizado);
-      if (statusCadastro && statusCadastro !== "APROVADO") {
-        return { success: false, message: obterMensagemBloqueio(statusCadastro) };
-      }
-    }
-
     if (API_ATIVA) {
       try {
         const authResponse = await requisicaoApi<{ id_token?: string; token?: string }>(
@@ -288,16 +281,6 @@ export function ProvedorAutenticacao({ children }: { children: React.ReactNode }
         }
         salvarToken(token);
         const account = await requisicaoApi<RespostaConta>("/api/account", { auth: true });
-        const identificadorConta = account.login || account.email || identificadorNormalizado;
-        const ehMasterPosLogin =
-          !identificadorConta.includes("@") && MASTER_CPFS.includes(normalizarCpf(identificadorConta));
-        if (!ehMasterPosLogin) {
-          const statusPosLogin = await obterStatusCadastroPorIdentificador(identificadorConta);
-          if (statusPosLogin && statusPosLogin !== "APROVADO") {
-            limparToken();
-            return { success: false, message: obterMensagemBloqueio(statusPosLogin) };
-          }
-        }
         const mapped = mapearContaParaUsuario(account);
         setUser(mapped);
         salvarUsuario(mapped);
@@ -309,6 +292,14 @@ export function ProvedorAutenticacao({ children }: { children: React.ReactNode }
           msg.includes("401") ||
           msg.toLowerCase().includes("unauthorized") ||
           msg.toLowerCase().includes("error.http");
+        // Só quando o login falha vale olhar o pedido de acesso: explica "em análise" ou "recusado"
+        // em vez de "senha incorreta". (Quem já tem conta nunca é barrado por um pedido antigo.)
+        if (is401 && !ehMaster) {
+          const statusCadastro = await obterStatusCadastroPorIdentificador(identificadorNormalizado);
+          if (statusCadastro && statusCadastro !== "APROVADO") {
+            return { success: false, message: obterMensagemBloqueio(statusCadastro) };
+          }
+        }
         return {
           success: false,
           message: is401

@@ -15,30 +15,25 @@ export type SexoCadastro = "MASCULINO" | "FEMININO" | "OUTRO" | "NAO_INFORMADO";
 
 export type StatusCadastro = "PRIMEIROACESSO" | "PENDENTE" | "APROVADO" | "REJEITADO";
 
+/** Pedido de acesso enxuto. Endereço, contato de emergência etc. são completados depois do login. */
 export type PreCadastroPayload = {
   nomeCompleto: string;
-  email: string;
-  telefone: string;
-  telefoneSecundario: string;
-  telefoneEmergencia: string;
-  nomeContatoEmergencia: string;
   cpf: string;
-  sexo: SexoCadastro;
-  dataNascimento: string;
+  telefone: string;
+  dataNascimento: string; // yyyy-MM-dd
+  email?: string;
   senha: string;
-  perfilSolicitado: Role; // admin, pastor, copastor, secretaria, tesouraria, lider, membro, visitante
   igrejaId?: number;
-  observacoes?: string;
   receberNotificacoes?: boolean;
   pushToken?: string | null;
   pushPlataforma?: string | null;
   pushNavegador?: string | null;
-  endereco: EnderecoPayload;
 };
 
 const CHAVE_STORAGE = "semear.preCadastro";
 
 type PreCadastroLocal = PreCadastroPayload & {
+  perfilSolicitado?: Role;
   id: string;
   login: string;
   status: StatusCadastro;
@@ -93,17 +88,12 @@ const salvarLocal = (items: PreCadastroLocal[]) => {
   window.localStorage.setItem(CHAVE_STORAGE, JSON.stringify(items));
 };
 
-const criarConsultaStatus = (campo: "cpf" | "email", valor: string) => {
-  const params = new URLSearchParams();
-  params.set(`${campo}.equals`, valor);
-  return params.toString();
-};
-
 type PreCadastroApi = {
   id?: string | number;
   status?: StatusCadastro;
 };
 
+/** Situação do pedido de acesso de um CPF ou e-mail (rota pública; devolve só o status). */
 export const obterStatusCadastroPorIdentificador = async (
   identificador: string,
 ): Promise<StatusCadastro | null> => {
@@ -112,27 +102,22 @@ export const obterStatusCadastroPorIdentificador = async (
     return null;
   }
   const isEmail = valor.includes("@");
-  const campo = isEmail ? "email" : "cpf";
   const normalizado = isEmail ? normalizarEmail(valor) : normalizarCpf(valor);
 
   if (API_ATIVA) {
     try {
-      const query = criarConsultaStatus(campo, normalizado);
-      const response = await requisicaoApi<PreCadastroApi[]>(
-        `/api/pre-cadastros?${query}`,
-      );
-      const match = response?.[0];
-      return match?.status ?? null;
+      const resposta = await requisicaoApi<{ status?: StatusCadastro }>("/api/pre-cadastros/status", {
+        method: "POST",
+        body: { identificador: normalizado },
+      });
+      return resposta?.status ?? null;
     } catch {
       return null;
     }
   }
 
-  const locais = lerLocal();
-  const match = locais.find((item) =>
-    campo === "email"
-      ? normalizarEmail(item.email) === normalizado
-      : normalizarCpf(item.cpf) === normalizado,
+  const match = lerLocal().find((item) =>
+    isEmail ? normalizarEmail(item.email ?? "") === normalizado : normalizarCpf(item.cpf) === normalizado,
   );
   return match?.status ?? null;
 };
@@ -265,40 +250,52 @@ export const excluirPreCadastro = async (id: string | number): Promise<void> => 
 };
 
 export const enviarPreCadastro = async (payload: PreCadastroPayload) => {
-  const loginNormalizado = normalizarCpf(payload.cpf);
+  const cpf = normalizarCpf(payload.cpf);
+  const email = payload.email?.trim() ? normalizarEmail(payload.email) : null;
 
   if (API_ATIVA) {
     await requisicaoApi("/api/pre-cadastros", {
       method: "POST",
-      body: JSON.stringify({
-        ...payload,
-        cpf: normalizarCpf(payload.cpf),
-        email: normalizarEmail(payload.email),
-        login: loginNormalizado, // login = CPF (somente digitos)
-        perfilSolicitado: mapearPerfilParaApi(payload.perfilSolicitado),
+      body: {
+        nomeCompleto: payload.nomeCompleto,
+        cpf,
+        login: cpf, // login = CPF (somente dígitos)
+        telefone: payload.telefone,
+        dataNascimento: payload.dataNascimento,
+        email,
+        senha: payload.senha,
+        perfilSolicitado: "MEMBRO",
         status: "PRIMEIROACESSO",
-        telefoneSecundario: payload.telefoneSecundario,
-        telefoneEmergencia: payload.telefoneEmergencia,
-        nomeContatoEmergencia: payload.nomeContatoEmergencia,
         receberNotificacoes: Boolean(payload.receberNotificacoes),
         pushToken: payload.pushToken || null,
         pushPlataforma: payload.pushPlataforma || null,
         pushNavegador: payload.pushNavegador || null,
         igreja: payload.igrejaId ? { id: payload.igrejaId } : undefined,
-      }),
+      },
     });
     return;
   }
 
   const next: PreCadastroLocal = {
     ...payload,
-    cpf: normalizarCpf(payload.cpf),
-    email: normalizarEmail(payload.email),
-    login: loginNormalizado,
+    cpf,
+    email: email ?? undefined,
+    login: cpf,
     id: `local_${Date.now()}`,
     status: "PRIMEIROACESSO",
     criadoEm: new Date().toISOString(),
   };
-  const current = lerLocal();
-  salvarLocal([next, ...current]);
+  salvarLocal([next, ...lerLocal()]);
+};
+
+/** Membros da igreja que parecem ser a mesma pessoa do pedido (mesmo nascimento e nome parecido, ou mesmo telefone). */
+export type PossivelDuplicado = { id: number; nome: string; login: string };
+
+export const listarPossiveisDuplicados = async (id: string | number): Promise<PossivelDuplicado[]> => {
+  if (!API_ATIVA) return [];
+  try {
+    return (await requisicaoApi<PossivelDuplicado[]>(`/api/pre-cadastros/${id}/possiveis-duplicados`, { auth: true })) ?? [];
+  } catch {
+    return [];
+  }
 };

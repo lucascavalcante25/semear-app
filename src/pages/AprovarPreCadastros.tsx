@@ -17,6 +17,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import {
   listarPreCadastrosParaAprovacao,
   obterPreCadastroPorId,
+  listarPossiveisDuplicados,
+  type PossivelDuplicado,
   aprovarPreCadastro,
   rejeitarPreCadastro,
   excluirPreCadastro,
@@ -64,6 +66,7 @@ export default function AprovarPreCadastros() {
   const navigate = useNavigate();
   const [lista, setLista] = useState<PreCadastroCompleto[]>([]);
   const [detalhe, setDetalhe] = useState<PreCadastroCompleto | null>(null);
+  const [duplicados, setDuplicados] = useState<PossivelDuplicado[]>([]);
   const [perfilSelecionado, setPerfilSelecionado] = useState<Role>("membro");
   const [modulesSelecionados, setModulesSelecionados] = useState<ModuleKey[]>(
     MEMBRO_DEFAULT_PERMISSIONS.map((p) => p.module),
@@ -96,6 +99,7 @@ export default function AprovarPreCadastros() {
   const abrirDetalhe = async (id: string | number) => {
     const item = await obterPreCadastroPorId(id);
     setDetalhe(item ?? null);
+    setDuplicados(item ? await listarPossiveisDuplicados(id) : []);
   };
 
   const voltarLista = () => setDetalhe(null);
@@ -205,6 +209,20 @@ export default function AprovarPreCadastros() {
                 possível aprovar.
               </p>
             )}
+            {duplicados.length > 0 && (
+              <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+                <p className="font-medium">Pode ser alguém que já tem conta:</p>
+                <ul className="mt-1 list-disc pl-5">
+                  {duplicados.map((d) => (
+                    <li key={d.id}>{d.nome}</li>
+                  ))}
+                </ul>
+                <p className="mt-1">
+                  Mesmo nascimento com nome parecido, ou mesmo telefone. Confira antes de aprovar para não criar
+                  conta duplicada (se for parente com o mesmo celular, pode aprovar).
+                </p>
+              </div>
+            )}
             <div className="grid gap-4 md:grid-cols-2">
               <div>
                 <span className="text-sm text-muted-foreground">Nome completo</span>
@@ -216,7 +234,7 @@ export default function AprovarPreCadastros() {
               </div>
               <div>
                 <span className="text-sm text-muted-foreground">E-mail</span>
-                <p className="font-medium">{detalhe.email ?? "-"}</p>
+                <p className="font-medium">{detalhe.email || "Não informado (completa depois)"}</p>
               </div>
               <div>
                 <span className="text-sm text-muted-foreground">Telefone</span>
