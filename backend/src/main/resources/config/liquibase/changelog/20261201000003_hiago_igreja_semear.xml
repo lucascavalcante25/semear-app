@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Membro da Semear que ficou sem igreja (não aparecia em Membros). Confirmado pelo administrador em 01/12/2026. -->
+    <changeSet id="20261201000003-1" author="semear">
+        <sql>
+            UPDATE jhi_user
+            SET igreja_id = 1
+            WHERE id = 5601
+              AND igreja_id IS NULL
+              AND first_name = 'Hiago'
+              AND EXISTS (SELECT 1 FROM igreja WHERE id = 1)
+        </sql>
+    </changeSet>
+</databaseChangeLog>
