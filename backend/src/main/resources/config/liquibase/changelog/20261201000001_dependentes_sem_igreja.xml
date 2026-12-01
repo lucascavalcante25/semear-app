@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        A migração 20260609000003 pôs igreja_id = 1 só em quem NÃO era dependente.
+        As crianças cadastradas antes disso ficaram sem igreja e sumiram da lista de membros.
+        Cada uma vai para a igreja do pai ou da mãe; sem nenhum dos dois, para a igreja 1 (Semear),
+        que era a única igreja quando elas foram cadastradas.
+    -->
+    <changeSet id="20261201000001-1" author="semear">
+        <sql>
+            UPDATE jhi_user u
+            SET igreja_id = COALESCE(
+                (SELECT p.igreja_id FROM jhi_user p WHERE p.id = u.pai_id),
+                (SELECT m.igreja_id FROM jhi_user m WHERE m.id = u.mae_id),
+                1
+            )
+            WHERE u.igreja_id IS NULL
+              AND u.is_dependente = true
+              AND EXISTS (SELECT 1 FROM igreja i WHERE i.id = 1)
+        </sql>
+    </changeSet>
+</databaseChangeLog>
