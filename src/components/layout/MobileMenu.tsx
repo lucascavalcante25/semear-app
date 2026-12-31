@@ -8,6 +8,7 @@ import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 import { useNotificacoes } from "@/contexts/NotificationsContext";
 import { BadgeNotificacaoMenu } from "@/components/layout/BadgeNotificacaoMenu";
 import { gruposMenuNavegacao } from "@/components/layout/menu-navegacao";
+import { mostrarQuizNoMenu } from "@/lib/quiz-biblico";
 
 interface MenuMobileProps {
   onClose: () => void;
@@ -21,6 +22,7 @@ export function MenuMobile({ onClose }: MenuMobileProps) {
   const { nomeExibicao, subtituloExibicao, logoUrl } = useIgrejaConfiguracao();
 
   const filtrarItem = (item: (typeof gruposMenuNavegacao)[0]["items"][0]) => {
+    if (item.quizOnly) return mostrarQuizNoMenu(user, nomeExibicao);
     if (item.suporteOnly) return podeAcessarSuporte(user);
     if (item.avisosWrite) return canWrite(user, "/avisos");
     return canAccess(user, item.path);

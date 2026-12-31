@@ -381,6 +381,7 @@ export const canAccess = (user: UserAccess | null | undefined, path: string): bo
   if (AUTHENTICATED_OPEN_ROUTES.includes(base)) return true;
   if (podeAcessarRotaSuporte(base)) return podeAcessarSuporte(user);
   if (base.startsWith("/i/")) return true;
+  if (base === "/quiz-biblico" || base.startsWith("/quiz-biblico/")) return true;
 
   if (usuarioEhSuperAdmin(user)) return true;
   if (usuarioTemAcessoTotalIgreja(user)) return true;

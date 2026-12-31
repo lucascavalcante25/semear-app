@@ -7,14 +7,18 @@ import { canAccess, canWrite, podeAcessarSuporte, usuarioEhSuperAdmin } from "@/
 import { PixOfertaBloco } from "@/components/pix/PixOferta";
 import { BadgeNotificacaoMenu } from "@/components/layout/BadgeNotificacaoMenu";
 import { gruposMenuNavegacao } from "@/components/layout/menu-navegacao";
+import { mostrarQuizNoMenu } from "@/lib/quiz-biblico";
+import { useIgrejaConfiguracao } from "@/contexts/IgrejaContext";
 
 export function BarraLateral() {
   const location = useLocation();
   const { user } = useAutenticacao();
   const { notificacoes } = useNotificacoes();
+  const { nomeExibicao } = useIgrejaConfiguracao();
   const badgeSuporte = notificacoes.filter((n) => n.tipo === "SUPORTE").length;
 
   const filtrarItem = (item: (typeof gruposMenuNavegacao)[0]["items"][0]) => {
+    if (item.quizOnly) return mostrarQuizNoMenu(user, nomeExibicao);
     if (item.suporteOnly) return podeAcessarSuporte(user);
     if (item.avisosWrite) return canWrite(user, "/avisos");
     return canAccess(user, item.path);

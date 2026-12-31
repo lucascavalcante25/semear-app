@@ -21,6 +21,9 @@ import {
   Building2,
   CalendarDays,
   Calendar,
+  Shuffle,
+  Hand,
+  Medal,
 } from "lucide-react";
 
 export type ItemMenuNavegacao = {
@@ -29,6 +32,8 @@ export type ItemMenuNavegacao = {
   path: string;
   suporteOnly?: boolean;
   avisosWrite?: boolean;
+  /** Quiz Bíblico: temporário, só para a liderança da Semear (ver lib/quiz-biblico.ts). */
+  quizOnly?: boolean;
 };
 
 export type GrupoMenuNavegacao = {
@@ -48,6 +53,14 @@ export const gruposMenuNavegacao: GrupoMenuNavegacao[] = [
       { icon: Flag, label: "Desafios", path: "/desafios" },
       { icon: HandCoins, label: "Ofertar", path: "/ofertar" },
       { icon: IdCard, label: "Carteirinha", path: "/carteirinha" },
+    ],
+  },
+  {
+    label: "Quiz Bíblico",
+    items: [
+      { icon: Shuffle, label: "Sorteio das equipes", path: "/quiz-biblico/sorteio", quizOnly: true },
+      { icon: Hand, label: "Botão: quem bate primeiro", path: "/quiz-biblico/botao", quizOnly: true },
+      { icon: Medal, label: "Placar", path: "/quiz-biblico/placar", quizOnly: true },
     ],
   },
   {

@@ -62,6 +62,7 @@ const Departamentos = lazyComReload(() => import("./pages/Departamentos"));
 const Escalas = lazyComReload(() => import("./pages/Escalas"));
 const Cultos = lazyComReload(() => import("./pages/Cultos"));
 const Eventos = lazyComReload(() => import("./pages/Eventos"));
+const QuizBiblico = lazyComReload(() => import("./pages/QuizBiblico"));
 const PublicIgreja = lazyComReload(() => import("./pages/PublicIgreja"));
 
 const queryClient = new QueryClient({
@@ -332,6 +333,14 @@ const App = () => (
                   element={
                     <RequerAutenticacao>
                       <Departamentos />
+                    </RequerAutenticacao>
+                  }
+                />
+                <Route
+                  path="/quiz-biblico/:tela?"
+                  element={
+                    <RequerAutenticacao>
+                      <QuizBiblico />
                     </RequerAutenticacao>
                   }
                 />
