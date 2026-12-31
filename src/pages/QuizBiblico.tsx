@@ -13,7 +13,6 @@ import { cn } from "@/lib/utils";
 import {
   BOTAO_PARADO,
   EQUIPES,
-  VALORES_PONTOS,
   classificar,
   completarOrdem,
   contarEquipes,
@@ -514,22 +513,17 @@ function Placar() {
                 {somarPontos(lances, i)}
               </span>
             </div>
-            <div className="mt-3 flex gap-1.5">
-              {VALORES_PONTOS.map((pontos) => (
-                <button
-                  key={pontos}
-                  type="button"
-                  aria-label={`Mais ${pontos} pontos para ${e.nome}`}
-                  className="min-h-12 flex-1 touch-manipulation rounded-lg bg-[#1c2612] font-bold text-white active:scale-95"
-                  onClick={() => {
-                    const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-                    setLances((l) => [...l, { equipe: i, pontos, hora }]);
-                  }}
-                >
-                  +{pontos}
-                </button>
-              ))}
-            </div>
+            <button
+              type="button"
+              aria-label={`Mais 1 ponto para ${e.nome}`}
+              className="mt-3 min-h-14 w-full touch-manipulation rounded-lg bg-[#1c2612] text-lg font-bold text-white active:scale-95"
+              onClick={() => {
+                const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+                setLances((l) => [...l, { equipe: i, hora }]);
+              }}
+            >
+              +1 ponto
+            </button>
           </div>
         ))}
       </div>
@@ -560,7 +554,7 @@ function Placar() {
                 .map((l, k) => (
                   <li key={lances.length - k} className="flex justify-between py-2">
                     <span>
-                      {EQUIPES[l.equipe].nome} +{l.pontos}
+                      {EQUIPES[l.equipe].nome} +1
                     </span>
                     <span className="text-muted-foreground">{l.hora}</span>
                   </li>

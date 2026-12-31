@@ -60,11 +60,12 @@ describe("botão", () => {
 describe("placar", () => {
   it("classifica e divide a posição no empate", () => {
     const r = classificar([
-      { equipe: 2, pontos: 30, hora: "" },
-      { equipe: 0, pontos: 10, hora: "" },
-      { equipe: 3, pontos: 10, hora: "" },
+      { equipe: 2, hora: "" },
+      { equipe: 0, hora: "" },
+      { equipe: 2, hora: "" },
+      { equipe: 3, hora: "" },
     ]);
-    expect(r.map((x) => [x.equipe, x.posicao])).toEqual([[2, 1], [0, 2], [3, 2], [1, 4]]);
+    expect(r.map((x) => [x.equipe, x.pontos, x.posicao])).toEqual([[2, 2, 1], [0, 1, 2], [3, 1, 2], [1, 0, 4]]);
   });
 });
 

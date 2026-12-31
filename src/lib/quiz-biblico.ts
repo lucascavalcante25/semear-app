@@ -110,11 +110,11 @@ export function errou(e: EstadoBotao): EstadoBotao {
 
 /* ---------- placar ---------- */
 
-export type Lance = { equipe: number; pontos: number; hora: string };
-export const VALORES_PONTOS = [5, 10, 15, 20, 30] as const;
+/** Cada lance é um acerto e vale 1 ponto, seja a pergunta fácil, média ou difícil. */
+export type Lance = { equipe: number; hora: string };
 
 export const somarPontos = (lances: Lance[], equipe: number): number =>
-  lances.reduce((total, l) => (l.equipe === equipe ? total + l.pontos : total), 0);
+  lances.filter((l) => l.equipe === equipe).length;
 
 /** Da maior para a menor pontuação; equipes empatadas dividem a mesma posição. */
 export function classificar(lances: Lance[]) {
